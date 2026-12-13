@@ -29,14 +29,15 @@ async def ler_indice(client, chat, link):
     primeira = await client.get_messages(chat, ids=link.msg_id)
     if not primeira or not primeira.message:
         sys.exit("Não achei a mensagem de índice nesse link (ou ela não tem texto).")
-    texto = [primeira.message]
+    texto, ids = [primeira.message], {primeira.id}
     async for m in client.iter_messages(chat, min_id=link.msg_id, reverse=True, limit=5, reply_to=link.topico):
         if m.sender_id != primeira.sender_id or not any(map(eh_linha_de_indice, (m.message or "").splitlines())):
             break
         texto.append(m.message)
+        ids.add(m.id)
     if len(texto) > 1:
         print(f"Índice continua em mais {len(texto) - 1} mensagem(ns); juntei tudo.")
-    return "\n".join(texto)
+    return "\n".join(texto), ids
 
 
 async def principal(args):
@@ -58,17 +59,21 @@ async def principal(args):
             await client.get_dialogs()
             chat = await client.get_entity(link.chat)
         nome_chat = limpar_nome(utils.get_display_name(chat)) or "chat"
-        mapa = parse_indice(await ler_indice(client, chat, link))
+        texto, ids_indice = await ler_indice(client, chat, link)
+        mapa = parse_indice(texto)
         if not mapa:
             sys.exit("Não achei nenhuma aula com #tag nessa mensagem. É mesmo a mensagem de índice?")
         print(f"{nome_chat}: {len(mapa)} tags no índice. Lendo as mensagens do chat...")
 
         msgs, originais = [], {}
         async for m in client.iter_messages(chat, reply_to=link.topico):
-            if m.file is None or isinstance(m.media, MessageMediaWebPage):
+            # o índice pode ser legenda de uma capa/PDF: ele tem todas as tags e roubaria a #F01
+            if m.file is None or isinstance(m.media, MessageMediaWebPage) or m.id in ids_indice:
                 continue
             originais[m.id] = m
-            msgs.append(Msg(m.id, m.message or "", True, m.grouped_id, m.file.ext or "", m.file.name, m.file.size or 0))
+            # File.ext olha o mime antes do nome: application/octet-stream viraria .bin
+            ext = os.path.splitext(m.file.name or "")[1] or m.file.ext or ""
+            msgs.append(Msg(m.id, m.message or "", True, m.grouped_id, ext, m.file.name, m.file.size or 0))
             if len(msgs) % 200 == 0:
                 print(f"\r  {len(msgs)} mídias vistas...", end="", flush=True)
         print(f"\r  {len(msgs)} mídias vistas.     ")
@@ -96,6 +101,9 @@ async def principal(args):
 
 
 async def baixar(client, originais, alvos, raiz, paralelo):
+    if os.name == "nt":  # prefixo \\?\ libera caminhos acima de 260 caracteres no Windows
+        # shortcut: não cobre --destino em rede (\\servidor\...), que precisaria de \\?\UNC\
+        raiz = Path("\\\\?\\" + str(raiz.resolve()))
     pendentes = [a for a in alvos if precisa_baixar(raiz / a.caminho, a.tamanho)]
     print(f"\n{len(alvos) - len(pendentes)} já baixados, {len(pendentes)} para baixar "
           f"({mb(sum(a.tamanho for a in pendentes))}), {paralelo} por vez.\n")

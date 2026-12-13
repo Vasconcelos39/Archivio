@@ -130,3 +130,27 @@ def test_precisa_baixar(tmp_path):
     assert precisa_baixar(f, 3)
     f.write_bytes(b"abc")
     assert not precisa_baixar(f, 3)
+
+
+# --- achados da revisão ---
+
+def test_album_capa_sem_legenda_nao_rouba_a_tag_do_video():
+    alvos, _, avisos = montar_plano([msg(10, grupo=9, ext=".jpg"), msg(11, "#F01", grupo=9)], MAPA, False)
+    assert caminhos(alvos) == {11: PurePath("Módulo 01/01 - Boas Vindas Professor Walas.mp4")}
+    assert avisos == []
+
+
+def test_caminhos_repetidos_ganham_o_id():
+    alvos, _, _ = montar_plano([msg(1, "#Doc001", ext=".pdf", nome="Apostila.pdf"),
+                                msg(2, "#Doc002", ext=".pdf", nome="apostila.pdf")],
+                               {**MAPA, "DOC002": Item("Documents", "")}, False)
+    assert caminhos(alvos) == {1: PurePath("Documents/Apostila.pdf"), 2: PurePath("Documents/apostila (2).pdf")}
+
+
+def test_nome_original_longo_mantem_extensao():
+    alvos, _, _ = montar_plano([msg(3, "#Doc001", ext=".pdf", nome="a" * 300 + ".pdf")], MAPA, False)
+    assert caminhos(alvos)[3].suffix == ".pdf"
+
+
+def test_link_antigo_com_thread():
+    assert parse_link("https://t.me/c/1234567890/55?thread=7") == Link(-1001234567890, 55, 7)
