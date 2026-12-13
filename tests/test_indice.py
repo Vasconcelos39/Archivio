@@ -118,3 +118,15 @@ def test_tag_f1_nao_casa_com_f10():
     mapa = parse_indice("= 1. M\n== 1. a\n#F1")
     alvos, faltando, _ = montar_plano([msg(1, "#F10")], mapa, False)
     assert alvos == [] and faltando == ["F1"]
+
+
+def test_precisa_baixar(tmp_path):
+    from archivio.__main__ import precisa_baixar
+    f = tmp_path / "a.mp4"
+    assert precisa_baixar(f, 3)
+    (tmp_path / "a.mp4.part").write_bytes(b"abc")
+    assert precisa_baixar(f, 3)  # só o .part não conta como baixado
+    f.write_bytes(b"ab")
+    assert precisa_baixar(f, 3)
+    f.write_bytes(b"abc")
+    assert not precisa_baixar(f, 3)
