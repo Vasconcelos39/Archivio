@@ -1,0 +1,5 @@
+telethon
+python-dotenv
+pytest
+# opcional, acelera muito os downloads:
+# cryptg

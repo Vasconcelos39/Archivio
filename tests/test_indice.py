@@ -1,0 +1,120 @@
+from pathlib import Path, PurePath
+
+import pytest
+
+from archivio.indice import Item, Link, Msg, limpar_nome, montar_plano, parse_indice, parse_link
+
+WALAS = (Path(__file__).parent / "indice_walas.txt").read_text(encoding="utf-8")
+
+
+# --- índice ---
+
+def test_indice_real():
+    m = parse_indice(WALAS)
+    assert len(m) == 59
+    assert m["DOC001"] == Item("Documents", "")
+    assert m["F01"] == Item("Módulo 01", "01 - Boas Vindas Professor Walas")
+    assert m["F08"].nome == "06 - como funciona um cadeado por dentro"
+    assert m["F22"] == Item("Módulo 04", "04 - como abrir e fazer chave de cadeado de chão (parte 1)")
+    assert m["F23"] == Item("Módulo 04", "04 - como abrir e fazer chave de cadeado de chão (parte 2)")
+    assert m["F28"].nome == "10 - abertura tetra com sacola"
+    assert m["F49"] == Item("Módulo 06", "10 - aula gerando alarme positron")
+    assert m["F58"] == Item("Módulo 07", "02 - aula teorica code")
+    lixo = ("Atenção", "Bons estudos", "iAzazel", "Clique", "Utilize")
+    assert not any(x in i.pasta + i.nome for i in m.values() for x in lixo)
+
+
+def test_modulo_com_nome_livre_ganha_numero():
+    assert parse_indice("= 3. Fechaduras\n== 1. X\n#A1")["A1"] == Item("03 - Fechaduras", "01 - X")
+
+
+def test_titulo_que_some_vira_aula_nn():
+    assert parse_indice("= 1. M\n== 1. ???\n#F1")["F1"].nome == "01 - Aula 01"
+
+
+def test_f1_e_f10_sao_tags_diferentes():
+    m = parse_indice("= 1. M\n== 1. a\n#F1\n== 2. b\n#F10")
+    assert m["F1"].nome == "01 - a" and m["F10"].nome == "02 - b"
+
+
+def test_limpar_nome():
+    assert limpar_nome('a<b>:c"d/e\\f|g?h*  i. ') == "a b c d e f g h i"
+    assert limpar_nome("CON") == "_CON"
+    assert limpar_nome("???") == ""
+    assert len(limpar_nome("x" * 300)) == 120
+
+
+# --- link ---
+
+@pytest.mark.parametrize("url, esperado", [
+    ("https://t.me/c/1234567890/55", Link(-1001234567890, 55, None)),
+    ("t.me/c/1234567890/7/55", Link(-1001234567890, 55, 7)),
+    ("https://t.me/cursos_x/55", Link("cursos_x", 55, None)),
+    ("https://t.me/cursos_x/7/55?single", Link("cursos_x", 55, 7)),
+])
+def test_parse_link(url, esperado):
+    assert parse_link(url) == esperado
+
+
+def test_link_invalido():
+    with pytest.raises(ValueError):
+        parse_link("https://google.com/x")
+
+
+# --- plano ---
+
+def msg(id, texto="", midia=True, grupo=None, ext=".mp4", nome=None, tam=10):
+    return Msg(id, texto, midia, grupo, ext, nome, tam)
+
+
+MAPA = parse_indice(WALAS)
+
+
+def caminhos(alvos):
+    return {a.msg_id: a.caminho for a in alvos}
+
+
+def test_casa_tag_com_midia_e_ignora_texto_sem_midia():
+    alvos, faltando, _ = montar_plano([msg(1, WALAS, midia=False), msg(2, "aula #F01")], MAPA, False)
+    assert caminhos(alvos) == {2: PurePath("Módulo 01/01 - Boas Vindas Professor Walas.mp4")}
+    assert "F01" not in faltando and "F02" in faltando
+    assert faltando[0] == "DOC001"  # ordem do índice
+
+
+def test_tag_repetida_usa_a_mais_antiga_e_avisa():
+    alvos, _, avisos = montar_plano([msg(10, "#F01"), msg(5, "#F01")], MAPA, False)
+    assert caminhos(alvos).keys() == {5}
+    assert any("F01" in a for a in avisos)
+
+
+def test_album_distribui_as_tags():
+    alvos, _, _ = montar_plano([msg(20, "#F22 #F23", grupo=9), msg(21, grupo=9)], MAPA, False)
+    c = caminhos(alvos)
+    assert c[20].name.endswith("(parte 1).mp4") and c[21].name.endswith("(parte 2).mp4")
+
+
+def test_album_com_uma_tag_sobra_vai_para_extras():
+    alvos, _, avisos = montar_plano([msg(20, "#F30", grupo=9), msg(21, grupo=9)], MAPA, True)
+    c = caminhos(alvos)
+    assert c[20] == PurePath("Módulo 05/02 - abertura de carro.mp4")
+    assert c[21] == PurePath("Extras/21.mp4")
+    assert avisos == []
+
+
+def test_documento_usa_nome_original():
+    alvos, _, _ = montar_plano([msg(3, "#Doc001", ext=".pdf", nome="apostila.pdf")], MAPA, False)
+    assert caminhos(alvos)[3] == PurePath("Documents/apostila.pdf")
+    alvos, _, _ = montar_plano([msg(3, "#Doc001", ext=".pdf")], MAPA, False)
+    assert caminhos(alvos)[3] == PurePath("Documents/DOC001.pdf")
+
+
+def test_extras_so_com_a_opcao():
+    m = [msg(7, "bônus", nome="extra.zip", ext=".zip")]
+    assert montar_plano(m, MAPA, False)[0] == []
+    assert caminhos(montar_plano(m, MAPA, True)[0]) == {7: PurePath("Extras/7 - extra.zip")}
+
+
+def test_tag_f1_nao_casa_com_f10():
+    mapa = parse_indice("= 1. M\n== 1. a\n#F1")
+    alvos, faltando, _ = montar_plano([msg(1, "#F10")], mapa, False)
+    assert alvos == [] and faltando == ["F1"]
