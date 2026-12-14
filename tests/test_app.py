@@ -1,0 +1,112 @@
+"""Testes de fumaça da janela: monta, reage aos eventos do trabalhador e troca de idioma sem erro."""
+import os
+import queue
+from pathlib import PurePath
+
+import pytest
+
+from archivio import config
+from archivio.indice import Alvo
+from archivio.nucleo import Analise, Progresso, cursos
+
+ctk = pytest.importorskip("customtkinter")
+
+
+class TrabalhadorFalso:
+    def __init__(self):
+        self.eventos = queue.Queue()
+        self.pedidos = []
+
+    def start(self): pass
+    def is_alive(self): return False
+    def join(self, t=None): pass
+    def pedir(self, c): self.pedidos.append(c)
+    def responder_login(self, v): self.pedidos.append(("login", v))
+
+
+ALVOS = [Alvo(1, PurePath("01 - A/01 - x.mp4"), 2**30), Alvo(2, PurePath("02 - B/01 - y.mp4"), 2**29)]
+
+
+@pytest.fixture(scope="module")
+def _janela(tmp_path_factory):
+    # uma janela só para o módulo: no Windows, criar e destruir vários Tk seguidos falha às vezes ("tk.tcl")
+    pasta = tmp_path_factory.mktemp("cfg")
+    antigos = {k: os.environ.get(k) for k in ("APPDATA", "XDG_CONFIG_HOME")}
+    os.environ["APPDATA"] = os.environ["XDG_CONFIG_HOME"] = str(pasta)
+    from archivio.gui.app import App
+    try:
+        a = App(config=config.Config(api_id=1, api_hash="a" * 32, idioma="pt", destino=str(pasta)),
+                trabalhador=TrabalhadorFalso(), abrir_tutorial=False)
+    except Exception as e:  # sem display (CI Linux sem X)
+        if "display" in str(e).lower():
+            pytest.skip("sem display")
+        raise
+    a.withdraw()
+    yield a
+    a.destroy()
+    for k, v in antigos.items():
+        if v is None:
+            os.environ.pop(k, None)
+        else:
+            os.environ[k] = v
+
+
+@pytest.fixture
+def app(_janela):
+    a = _janela
+    a.trabalhador.pedidos.clear()
+    a.analise, a.cursos, a.marcados, a.modo, a.progresso = None, [], {}, "baixar", None
+    a.aplicar_preferencias(idioma="pt", tema="sistema")
+    return a
+
+
+def entregar(app, *evento):
+    app.trabalhador.eventos.put(evento)
+    app.ler_eventos(reagendar=False)
+
+
+def test_ver_curso_pede_analise(app):
+    app.campo_link.insert(0, "https://t.me/c/1/2")
+    app.ver_curso()
+    assert ("analisar", "https://t.me/c/1/2", False) in app.trabalhador.pedidos
+
+
+def test_analise_preenche_lista_e_libera_baixar(app):
+    assert app.botao_principal.cget("state") == "disabled"
+    entregar(app, "analise", Analise("Chat", ALVOS, [], [], {}), cursos(ALVOS))
+    assert len(app.linhas) == 2
+    assert app.botao_principal.cget("state") == "normal"
+
+
+def test_desmarcar_tudo_bloqueia_baixar(app):
+    entregar(app, "analise", Analise("Chat", ALVOS, [], [], {}), cursos(ALVOS))
+    app.marcar_todos(False)
+    assert app.botao_principal.cget("state") == "disabled"
+
+
+def test_baixar_manda_so_os_marcados_e_vira_pausar(app):
+    entregar(app, "analise", Analise("Chat", ALVOS, [], [], {}), cursos(ALVOS))
+    app.linhas[1].var.set(False)
+    app.acao_principal()
+    pedido = app.trabalhador.pedidos[-1]
+    assert pedido[0] == "baixar" and pedido[1] == {"01 - A"}
+    entregar(app, "baixando")
+    assert app.botao_principal.cget("text") == "Pausar"
+    entregar(app, "progresso", Progresso(0, 1, 2**29, 2**30, 2**20, None))
+    assert 0.4 < app.barra.get() < 0.6
+    entregar(app, "pausado")
+    assert app.botao_principal.cget("text") == "Continuar"
+
+
+def test_trocar_idioma_recria_textos(app):
+    entregar(app, "analise", Analise("Chat", ALVOS, [], [], {}), cursos(ALVOS))
+    app.aplicar_preferencias(idioma="en", tema="claro")
+    assert app.botao_principal.cget("text") == "Download"
+    assert len(app.linhas) == 2  # a lista sobrevive à troca
+
+
+def test_erro_vira_mensagem(app, monkeypatch):
+    mostrados = []
+    monkeypatch.setattr("archivio.gui.dialogos.erro", lambda janela, texto: mostrados.append(texto))
+    entregar(app, "erro", "erro.sem_indice", {})
+    assert mostrados and "índice" in mostrados[0]

@@ -1,5 +1,6 @@
 telethon
 python-dotenv
+customtkinter
+Pillow
 pytest
-# opcional, acelera muito os downloads:
-# cryptg
+cryptg
