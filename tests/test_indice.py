@@ -154,3 +154,35 @@ def test_nome_original_longo_mantem_extensao():
 
 def test_link_antigo_com_thread():
     assert parse_link("https://t.me/c/1234567890/55?thread=7") == Link(-1001234567890, 55, 7)
+
+
+# --- formato "pastas" (separador _): = curso, == módulo, cada tag é uma aula com nome vindo do vídeo ---
+
+FORMACAO = """⚠️ Clique para ver o sumário ⚠️
+= 1_Primeiros passos
+== 1_Primeiros passos e preparando ambiente
+#F001 #F002
+
+= 10_NoSQL com MongoDB
+== 1_Fundamentos do MongoDB
+#F003
+-
+Este material foi disponibilizado de forma gratuita em @Canal
+"""
+
+
+def test_formacao_vira_pastas_aninhadas():
+    m = parse_indice(FORMACAO)
+    assert m == {
+        "F001": Item("01 - Primeiros passos/01 - Primeiros passos e preparando ambiente", ""),
+        "F002": Item("01 - Primeiros passos/01 - Primeiros passos e preparando ambiente", ""),
+        "F003": Item("10 - NoSQL com MongoDB/01 - Fundamentos do MongoDB", ""),
+    }
+
+
+def test_formacao_numera_arquivos_com_dois_digitos():
+    alvos, faltando, _ = montar_plano([msg(2, "#F001 1_Introdução", nome="1_Introdução.mp4"),
+                                       msg(3, "#F002 10_Final", nome="10_Final.mp4")], parse_indice(FORMACAO), False)
+    pasta = PurePath("01 - Primeiros passos/01 - Primeiros passos e preparando ambiente")
+    assert caminhos(alvos) == {2: pasta / "01 - Introdução.mp4", 3: pasta / "10 - Final.mp4"}
+    assert faltando == ["F003"]

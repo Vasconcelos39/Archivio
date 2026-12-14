@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from pathlib import PurePath
 
 TAG_RE = re.compile(r"#(\w+)")
-_AULA = re.compile(r"^==\s*(\d+)\.\s*(.+)$")
-_MODULO = re.compile(r"^=\s*(\d+)\.\s*(.+)$")
+_AULA = re.compile(r"^==\s*(\d+)([._])\s*(.+)$")
+_MODULO = re.compile(r"^=\s*(\d+)([._])\s*(.+)$")
 _PROIBIDOS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _RESERVADOS = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
 _LINK = re.compile(r"t\.me/(c/)?(\w+)/(\d+)(?:/(\d+))?")
@@ -64,17 +64,19 @@ def parse_indice(texto: str) -> dict[str, Item]:
             continue
         if m := _AULA.match(linha):
             n = int(m[1])
-            titulo = limpar_nome(re.sub(r"\s*mp4$", "", m[2], flags=re.I)) or f"Aula {n:02}"
-            aula, solto = f"{n:02} - {titulo}", None
+            titulo = limpar_nome(re.sub(r"\s*mp4$", "", m[3], flags=re.I)) or f"Aula {n:02}"
+            # "== 1. Aula" é uma aula; "== 1_Módulo" (formações) é uma subpasta e cada tag é uma aula com o nome do próprio vídeo
+            aula = (f"{pasta}/{n:02} - {titulo}", "") if m[2] == "_" else (pasta, f"{n:02} - {titulo}")
+            solto = None
         elif m := _MODULO.match(linha):
-            n, nome = int(m[1]), limpar_nome(m[2]) or f"Módulo {int(m[1]):02}"
+            n, nome = int(m[1]), limpar_nome(m[3]) or f"Módulo {int(m[1]):02}"
             pasta = nome if nome.lower().startswith(("módulo", "modulo")) else f"{n:02} - {nome}"
             aula = solto = None
         elif all(TAG_RE.fullmatch(t) for t in linha.split()):
             if solto:  # cabeçalho solto logo acima ("Documents") vira pasta própria
                 chave = (limpar_nome(solto), "")
             elif aula:
-                chave = (pasta, aula)
+                chave = aula
             else:
                 continue
             grupos.setdefault(chave, []).extend(_tags(linha))
@@ -132,6 +134,7 @@ def montar_plano(msgs, mapa: dict[str, Item], extras: bool) -> tuple[list[Alvo],
             item = mapa[tag]
             pasta = item.pasta
             nome = item.nome + m.ext if item.nome else _nome_arquivo(m.nome_original or "") or f"{tag}{m.ext}"
+            nome = re.sub(r"^(\d+)_\s*", lambda n: f"{int(n[1]):02} - ", nome)  # "1_Aula.mp4" -> "01 - Aula.mp4", ordena certo
         elif not proprias[m.id] and extras:
             pasta = "Extras"
             nome = _nome_arquivo(f"{m.id} - {m.nome_original}") if m.nome_original else f"{m.id}{m.ext}"
