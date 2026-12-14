@@ -174,3 +174,25 @@ def test_abrir_pasta_que_nao_existe_abre_o_destino(app, monkeypatch, tmp_path):
     app.campo_destino.delete(0, "end"); app.campo_destino.insert(0, str(tmp_path))
     app.abrir_pasta()  # tmp_path/Chat não existe (tudo falhou)
     assert abertas == [tmp_path]
+
+
+def test_animacao_segue_o_relogio(app):
+    from archivio.gui.tutorial import _Animacao, arquivo_animacao
+    agora = [0.0]
+    anim = _Animacao(app, arquivo_animacao(1, "pt", "Light"), "#FFFFFF", 1.0, relogio=lambda: agora[0])
+    assert anim.quadro == 0 and anim.duracao_ms > 0  # a duração vem do arquivo, não de um chute
+    agora[0] = 1.0  # a janela travou 1 s: pula direto para o quadro de 1 s, sem "câmera lenta"
+    anim._tocar()
+    assert anim.instante_ms <= 1000 < anim.instante_ms + anim.duracao_ms
+    anim.destroy()
+
+
+def test_tutorial_passo1_my_telegram_org_e_link(app, monkeypatch):
+    from archivio.gui.tutorial import Tutorial
+    abertos = []
+    monkeypatch.setattr("webbrowser.open", abertos.append)
+    tut = Tutorial(app, app.config_app, passo=1, modal=False)
+    assert tut.texto.get("link.first", "link.last") == "my.telegram.org"
+    tut.abrir_site()
+    assert abertos == ["https://my.telegram.org"]
+    tut.destroy()

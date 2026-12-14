@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parent.parent
 MOCKUPS = RAIZ / "design" / "mockups"
 SAIDA = RAIZ / "archivio" / "assets" / "tutorial"
-FPS = 25
+FPS = 50
 ESCALA = 2  # quadros em 2x: nítidos em telas com zoom de 150–200%
 LARGURA, ALTURA = 584, 250
 
@@ -93,7 +93,7 @@ def renderizar(pagina, n: int, idioma: str, tema: str) -> Path:
         quadros.append(Image.open(io.BytesIO(alvo.screenshot())).convert("RGBA"))
     destino = SAIDA / f"{n}-{idioma}-{tema}.webp"
     quadros[0].save(destino, save_all=True, append_images=quadros[1:], duration=1000 // FPS, loop=0,
-                    quality=80, method=6)
+                    quality=90, method=6)
     return destino
 
 
