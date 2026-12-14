@@ -2,7 +2,7 @@
 
 A janela manda comandos com `pedir(...)` e lê `eventos` (uma queue.Queue) com after().
 Comandos: ("conectar",) ("analisar", link, extras) ("baixar", escolhidos, destino, paralelo) ("pausar",)
-          ("sair_da_conta",) ("encerrar",)
+          ("reconectar",) ("sair_da_conta",) ("encerrar",)
 Eventos:  ("precisa_login", "telefone"|"codigo"|"senha") ("conectado", nome) ("lendo", n)
           ("analise", Analise, [Curso]) ("baixando",) ("progresso", Progresso) ("arquivo", Alvo, erro|None)
           ("fim", falhas, faltando, avisos) ("pausado",) ("desconectado",) ("erro", chave_i18n, valores)
@@ -146,6 +146,10 @@ class Trabalhador(threading.Thread):
                                             lambda p: self._emitir("progresso", p),
                                             lambda alvo, erro: self._emitir("arquivo", alvo, erro))
                 self._emitir("fim", falhas, a.faltando, a.avisos)
+            elif tipo == "reconectar":  # a chave de API mudou: o próximo pedido cria o cliente com ela
+                if self._cliente is not None:
+                    await self._cliente.disconnect()
+                    self._cliente = None
             elif tipo == "sair_da_conta":
                 if self._cliente is not None:
                     await self._cliente.log_out()

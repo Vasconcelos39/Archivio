@@ -133,3 +133,21 @@ def test_pausar_cancela_o_download():
     proximo(t, "pausado")
     assert estado == {"cancelado": True}
     t.pedir(("encerrar",))
+
+
+def test_reconectar_cria_cliente_novo_com_a_chave_nova():
+    criados = []
+
+    def fabrica():
+        criados.append(Cliente())
+        return criados[-1]
+
+    t = Trabalhador(fabrica_cliente=fabrica)
+    t.start()
+    t.pedir(("conectar",))
+    proximo(t, "conectado")
+    t.pedir(("reconectar",))  # só larga o cliente velho; o login fica para quando precisar
+    t.pedir(("conectar",))
+    proximo(t, "conectado")
+    assert len(criados) == 2
+    t.pedir(("encerrar",))

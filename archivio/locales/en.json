@@ -68,6 +68,7 @@
   "tutorial.1.titulo": "1. Create your API key",
   "tutorial.1.texto": "Go to my.telegram.org, sign in with your number and open Development Tools. The first time, create an app (any title and short name will do). Under Credentials, copy the App api_id and the App api_hash (click the eye to reveal it). They are saved only on this computer.",
   "tutorial.1.erro": "The api_id is digits only and the api_hash has 32 letters and numbers.",
+  "tutorial.1.hash_dica": "32 letters and digits",
   "tutorial.2.titulo": "2. Copy the course's index link",
   "tutorial.2.texto": "In Telegram, open the course channel and find the message that lists the modules and #tags. Right-click it and choose Copy Post Link. On a phone, press and hold the message.",
   "tutorial.3.titulo": "3. Ready to download",

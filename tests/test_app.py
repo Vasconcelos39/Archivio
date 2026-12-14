@@ -110,3 +110,24 @@ def test_erro_vira_mensagem(app, monkeypatch):
     monkeypatch.setattr("archivio.gui.dialogos.erro", lambda janela, texto: mostrados.append(texto))
     entregar(app, "erro", "erro.sem_indice", {})
     assert mostrados and "índice" in mostrados[0]
+
+
+# --- tutorial ---
+
+def test_tutorial_passo1_recusa_chave_invalida_e_salva_a_valida(app):
+    from archivio.gui.tutorial import Tutorial
+    tut = Tutorial(app, app.config_app, passo=1, modal=False)
+    tut.campo_id.insert(0, "abc")
+    tut.proximo()
+    assert tut.passo == 1 and tut.rotulo_erro.cget("text")
+    tut.campo_id.delete(0, "end"); tut.campo_id.insert(0, "7654321")
+    tut.campo_hash.delete(0, "end"); tut.campo_hash.insert(0, "f" * 32)
+    tut.proximo()
+    assert tut.passo == 2
+    assert (app.config_app.api_id, app.config_app.api_hash) == (7654321, "f" * 32)
+    assert ("reconectar",) in app.trabalhador.pedidos
+    tut.campo_link.delete(0, "end"); tut.campo_link.insert(0, "https://t.me/c/9/9")
+    tut.proximo()
+    assert tut.passo == 3 and app.campo_link.get() == "https://t.me/c/9/9"
+    tut.proximo()
+    assert not tut.winfo_exists()
