@@ -1,4 +1,5 @@
 """Tutorial de 3 passos com as animações desenhadas (mockups Tutorial1-3, renderizadas em assets/tutorial)."""
+import os
 import re
 import time
 import tkinter as tk
@@ -8,6 +9,7 @@ from pathlib import Path
 import customtkinter as ctk
 from PIL import Image, ImageTk
 
+from .. import atualizacao
 from .. import config as cfg
 from ..i18n import idioma_do_sistema, t
 from . import tema
@@ -20,9 +22,9 @@ def chave_valida(api_id: str, api_hash: str) -> bool:
     return bool(re.fullmatch(r"\d+", api_id.strip()) and re.fullmatch(r"[0-9a-fA-F]{32}", api_hash.strip()))
 
 
-def arquivo_animacao(passo: int, idioma: str, aparencia: str) -> Path:
-    """aparencia: o que ctk.get_appearance_mode() devolve ("Light" ou "Dark")."""
-    return ASSETS / "tutorial" / f"{passo}-{idioma}-{'escuro' if aparencia == 'Dark' else 'claro'}.webp"
+def arquivo_animacao(cena, idioma: str, aparencia: str) -> Path:
+    """cena: 1-3 (tutorial) ou "a1"-"a3" (guia de atualização); aparencia: ctk.get_appearance_mode()."""
+    return ASSETS / "tutorial" / f"{cena}-{idioma}-{'escuro' if aparencia == 'Dark' else 'claro'}.webp"
 
 
 class _Animacao(tk.Label):
@@ -78,6 +80,9 @@ class _Animacao(tk.Label):
 
 
 class Tutorial(ctk.CTkToplevel):
+    CENA, TEXTOS = "", "tutorial"  # prefixo das animações e das chaves de texto
+    BOTAO_SAIR, BOTAO_FIM = "tutorial.pular", "tutorial.comecar"
+
     def __init__(self, janela, config: cfg.Config, passo: int = 1, ao_definir_link=None, modal: bool = True):
         super().__init__(janela, fg_color=tema.CARTAO)
         self.janela, self.config_app = janela, config
@@ -101,15 +106,25 @@ class Tutorial(ctk.CTkToplevel):
             filho.destroy()
         c = self.corpo
         fundo = tema.CARTAO[1] if ctk.get_appearance_mode() == "Dark" else tema.CARTAO[0]
-        _Animacao(c, arquivo_animacao(passo, self.idioma, ctk.get_appearance_mode()), fundo,
+        _Animacao(c, arquivo_animacao(f"{self.CENA}{passo}", self.idioma, ctk.get_appearance_mode()), fundo,
                   ctk.ScalingTracker.get_widget_scaling(self)).pack()
-        ctk.CTkLabel(c, text=t(f"tutorial.{passo}.titulo"), font=tema.fonte(20, "bold"), text_color=tema.TEXTO,
-                     anchor="w").pack(fill="x", pady=(18, 6))
+        ctk.CTkLabel(c, text=t(f"{self.TEXTOS}.{passo}.titulo", **self._valores()), font=tema.fonte(20, "bold"),
+                     text_color=tema.TEXTO, anchor="w").pack(fill="x", pady=(18, 6))
+        self._conteudo(c, passo)
+        self._rodape(c, passo)
+
+    def _valores(self) -> dict:
+        return {}
+
+    def _paragrafo(self, c, texto: str):
+        ctk.CTkLabel(c, text=texto, font=tema.fonte(14), text_color=tema.SECUNDARIO,
+                     wraplength=580, justify="left", anchor="w").pack(fill="x")
+
+    def _conteudo(self, c, passo: int):
         if passo == 1:
             self._texto_com_link(c, t("tutorial.1.texto"), SITE_CHAVE.removeprefix("https://"))
         else:
-            ctk.CTkLabel(c, text=t(f"tutorial.{passo}.texto"), font=tema.fonte(14), text_color=tema.SECUNDARIO,
-                         wraplength=580, justify="left", anchor="w").pack(fill="x")
+            self._paragrafo(c, t(f"tutorial.{passo}.texto"))
 
         if passo == 1:
             linha = ctk.CTkFrame(c, fg_color="transparent")
@@ -130,12 +145,13 @@ class Tutorial(ctk.CTkToplevel):
             ctk.CTkLabel(c, text=t("tutorial.3.dica"), font=tema.fonte(13), text_color=tema.LINK,
                          anchor="w").pack(fill="x", pady=(12, 0))
 
+    def _rodape(self, c, passo: int):
         rodape = ctk.CTkFrame(c, fg_color="transparent")
         rodape.pack(fill="x", side="bottom")
-        ctk.CTkButton(rodape, text=t("tutorial.pular") if passo == 1 else t("tutorial.voltar"), height=42,
+        ctk.CTkButton(rodape, text=t(self.BOTAO_SAIR) if passo == 1 else t("tutorial.voltar"), height=42,
                       fg_color="transparent", hover_color=tema.SUAVE, text_color=tema.SECUNDARIO, font=tema.fonte(15),
                       command=self.destroy if passo == 1 else lambda: self.mostrar(passo - 1)).pack(side="left")
-        ctk.CTkButton(rodape, text=t("tutorial.comecar") if passo == 3 else t("tutorial.proximo"), width=130,
+        ctk.CTkButton(rodape, text=t(self.BOTAO_FIM) if passo == 3 else t("tutorial.proximo"), width=130,
                       height=42, corner_radius=10, fg_color=tema.BOTAO, hover_color=tema.BOTAO_HOVER,
                       text_color="#FFFFFF", font=tema.fonte(15, "bold"), command=self.proximo).pack(side="right")
         pontos = ctk.CTkFrame(rodape, fg_color="transparent")
@@ -206,5 +222,38 @@ class Tutorial(ctk.CTkToplevel):
                 if self.ao_definir_link:
                     self.ao_definir_link(link)
             self.mostrar(3)
+        else:
+            self.destroy()
+
+
+class GuiaAtualizacao(Tutorial):
+    """Como instalar a versão nova: mesma janela e mesmo estilo do tutorial, com as cenas a1-a3."""
+    CENA, TEXTOS = "a", "atualizar"
+    BOTAO_SAIR, BOTAO_FIM = "fim.fechar", "atualizar.entendi"
+
+    def __init__(self, janela, config: cfg.Config, versao: str, modal: bool = True):
+        self.versao = versao
+        self.sistema = "windows" if os.name == "nt" else "linux"
+        super().__init__(janela, config, passo=1, modal=modal)
+
+    def _valores(self) -> dict:
+        extensao = "zip" if self.sistema == "windows" else "tar.gz"
+        return {"versao": self.versao, "arquivo": f"Archivio-v{self.versao}-{self.sistema}.{extensao}"}
+
+    def _conteudo(self, c, passo: int):
+        if passo == 1:
+            self._paragrafo(c, t("atualizar.1.texto", **self._valores()))
+            ctk.CTkButton(c, text=t("atualizar.1.botao") + "  ↗", height=42, corner_radius=10, fg_color=tema.SUAVE,
+                          hover_color=tema.SUAVE_HOVER, text_color=tema.LINK, font=tema.fonte(15, "bold"),
+                          command=self.abrir_pagina).pack(anchor="w", pady=(16, 0))
+        else:
+            self._paragrafo(c, t(f"atualizar.{passo}.texto.{self.sistema}"))
+
+    def abrir_pagina(self):
+        webbrowser.open(atualizacao.PAGINA)
+
+    def proximo(self):
+        if self.passo < 3:
+            self.mostrar(self.passo + 1)
         else:
             self.destroy()

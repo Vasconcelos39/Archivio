@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atualizar 1 — baixar a versão nova</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.a1loop{animation:a1loop 7s ease-in-out infinite}
+.a1cur{animation:a1cur 7s cubic-bezier(.45,.05,.25,1) infinite}
+.a1rip{animation:a1rip 7s ease-out infinite}
+.a1row{animation:a1row 7s ease infinite}
+.a1chip{animation:a1chip 7s cubic-bezier(.3,1.4,.5,1) infinite}
+.a1bar{animation:a1bar 7s ease-in-out infinite}
+.a1ok{animation:a1ok 7s ease infinite}
+@keyframes a1loop{0%{opacity:0}3%,94%{opacity:1}100%{opacity:0}}
+@keyframes a1cur{0%{transform:translate(470px,228px)}28%{transform:translate(150px,146px)}31%{transform:translate(150px,146px) scale(.82)}34%{transform:translate(150px,146px) scale(1)}60%,100%{transform:translate(214px,192px)}}
+@keyframes a1rip{0%,30%{opacity:0;transform:scale(.2)}32%{opacity:.45;transform:scale(.5)}42%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes a1row{0%,30%{background:#FFFFFF}33%,100%{background:#EEF4FB}}
+@keyframes a1chip{0%,36%{opacity:0;transform:translateY(-6px) scale(.9)}42%,100%{opacity:1;transform:none}}
+@keyframes a1bar{0%,40%{width:0%}70%,100%{width:100%}}
+@keyframes a1ok{0%,70%{opacity:0;transform:scale(.4)}75%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.a1loop,.a1cur,.a1rip,.a1row,.a1chip,.a1bar,.a1ok{animation:none}}
+</style>
+</helmet>
+<div style="width: 640px; height: 620px; box-sizing: border-box; background: #FFFFFF; font-family: Roboto, system-ui, sans-serif; color: #0F0F0F; border-radius: 14px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="position: relative; height: 250px; border-radius: 12px; background: #E9EAED; color: #0F0F0F; overflow: hidden" role="img" aria-label="Animação: na página de versões do Archivio, clicar no arquivo do seu sistema e esperar o download">
+    <div class="a1loop" style="position: absolute; inset: 0">
+      <div style="position: absolute; left: 24px; top: 18px; width: 536px; height: 250px; background: #F6F8FA; border-radius: 10px 10px 0 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.10); overflow: hidden">
+        <div style="height: 30px; background: #FFFFFF; border-bottom: 1px solid #E6E7EA; display: flex; align-items: center; gap: 6px; padding: 0 12px">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: #FF5F57"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #FEBC2E"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #28C840"></span>
+          <span style="margin-left: 10px; flex: 1; font-size: 10px; color: #4A4F55; background: #ECEDF0; border-radius: 10px; padding: 3px 12px">github.com/Vasconcelos39/Archivio/releases</span>
+        </div>
+        <div style="position: absolute; left: 16px; top: 42px; display: flex; align-items: center; gap: 8px">
+          <span style="font-size: 17px; font-weight: 700; letter-spacing: -.3px">Archivio v1.1.0</span>
+          <span style="font-size: 9px; font-weight: 500; color: #1A7F37; border: 1px solid #4AC26B; border-radius: 10px; padding: 1px 7px">Latest</span>
+        </div>
+        <div style="position: absolute; left: 16px; top: 66px; font-size: 9.5px; color: #707579">Vasconcelos39 released this · 2 assets</div>
+        <div style="position: absolute; left: 16px; top: 88px; font-size: 11px; font-weight: 500">Assets</div>
+        <div style="position: absolute; left: 16px; top: 106px; width: 504px; border: 1px solid #E2E4E8; border-radius: 8px; overflow: hidden; background: #FFFFFF">
+          <div class="a1row" style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid #E2E4E8; font-size: 10.5px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"></path><path d="M11 4v2m0 2v2m0 2v2"></path></svg>
+            <span style="color: #1C6FC6; font-weight: 500">Archivio-v1.1.0-windows.zip</span><span style="margin-left: auto; color: #707579">33 MB</span>
+          </div>
+          <div style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 10.5px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"></path><path d="M11 4v2m0 2v2m0 2v2"></path></svg>
+            <span style="color: #1C6FC6; font-weight: 500">Archivio-v1.1.0-linux.tar.gz</span><span style="margin-left: auto; color: #707579">48 MB</span>
+          </div>
+        </div>
+      </div>
+      <div class="a1chip" style="position: absolute; right: 30px; top: 54px; width: 218px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 10px 28px rgba(0,0,0,.14); padding: 10px 12px; box-sizing: border-box; display: flex; gap: 10px; align-items: center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3390EC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"></path></svg>
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 10px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Archivio-v1.1.0-windows.zip</div>
+          <div style="margin-top: 6px; height: 4px; border-radius: 2px; background: #ECEDF0; overflow: hidden"><div class="a1bar" style="height: 100%; background: #3390EC; border-radius: 2px"></div></div>
+        </div>
+        <span class="a1ok" style="width: 18px; height: 18px; border-radius: 9px; background: #2E9E5B; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+      </div>
+      <span class="a1rip" style="position: absolute; left: 139px; top: 135px; width: 30px; height: 30px; border-radius: 15px; background: #3390EC"></span>
+      <svg class="a1cur" width="22" height="22" viewBox="0 0 24 24" style="position: absolute; left: 0; top: 0; transform-origin: 3px 3px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25))" aria-hidden="true"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#0F0F0F" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

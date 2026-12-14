@@ -36,7 +36,7 @@ def _janela(tmp_path_factory):
     from archivio.gui.app import App
     try:
         a = App(config=config.Config(api_id=1, api_hash="a" * 32, idioma="pt", destino=str(pasta)),
-                trabalhador=TrabalhadorFalso(), abrir_tutorial=False)
+                trabalhador=TrabalhadorFalso(), abrir_tutorial=False, buscar_versao=False)
     except Exception as e:  # sem display (CI Linux sem X)
         if "display" in str(e).lower():
             pytest.skip("sem display")
@@ -56,6 +56,7 @@ def app(_janela):
     a = _janela
     a.trabalhador.pedidos.clear()
     a.analise, a.cursos, a.marcados, a.modo, a.progresso = None, [], {}, "baixar", None
+    a.config_app.versao_disponivel = a.config_app.versao_ignorada = ""
     a.aplicar_preferencias(idioma="pt", tema="sistema")
     return a
 
@@ -196,3 +197,32 @@ def test_tutorial_passo1_my_telegram_org_e_link(app, monkeypatch):
     tut.abrir_site()
     assert abertos == ["https://my.telegram.org"]
     tut.destroy()
+
+
+def test_versao_nova_mostra_faixa_e_x_esconde(app):
+    entregar(app, "versao", "9.9.0")
+    assert app.config_app.ultima_busca > 0
+    assert "9.9.0" in app.rotulo_faixa.cget("text")
+    app.ignorar_versao()
+    assert app.config_app.versao_ignorada == "9.9.0" and app.faixa is None
+    app.montar()  # redesenhar (trocar tema) não traz o aviso de volta
+    assert app.faixa is None
+
+
+def test_sem_versao_nova_nao_tem_faixa(app):
+    entregar(app, "versao", None)
+    assert app.faixa is None
+
+
+def test_guia_de_atualizacao(app, monkeypatch):
+    from archivio import atualizacao
+    from archivio.gui.tutorial import GuiaAtualizacao
+    abertos = []
+    monkeypatch.setattr("webbrowser.open", abertos.append)
+    guia = GuiaAtualizacao(app, app.config_app, "9.9.0", modal=False)
+    guia.abrir_pagina()
+    assert abertos == [atualizacao.PAGINA]
+    guia.proximo(); guia.proximo()
+    assert guia.passo == 3
+    guia.proximo()
+    assert not guia.winfo_exists()

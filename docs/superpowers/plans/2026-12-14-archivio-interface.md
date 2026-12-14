@@ -102,7 +102,7 @@
 
 **Files:** Create `archivio.spec` (PyInstaller), `.github/workflows/release.yml`. Modify `README.md`, `.gitignore` (`build/`, `dist/`).
 - [ ] **Step 1:** `archivio.spec`: `onedir`, entrada `archivio/gui/__main__.py`, nome `Archivio`, inclui `archivio/locales`, `archivio/assets`, dados do customtkinter, cryptg; `console=False`; ícone.
-- [ ] **Step 2:** Local: `py -m PyInstaller archivio.spec` → `dist/Archivio/Archivio.exe` abre a janela; tamanho da pasta < 80 MB.
+- [ ] **Step 2:** Local: `py -m PyInstaller archivio.spec` → `dist/Archivio/Archivio.exe` abre a janela; tamanho da pasta < 150 MB (teto subiu de 80 para 150 MB em 2026-12-14, a pedido do Pedro: animações em 50 quadros/s e o guia de atualização).
 - [ ] **Step 3:** `release.yml`: em `push` de tag `v*`, matrix `windows-latest`/`ubuntu-latest`: instalar deps (no Ubuntu `python3-tk`), `pytest`, PyInstaller, compactar (`Archivio-<tag>-windows.zip` / `Archivio-<tag>-linux.tar.gz`), `softprops/action-gh-release` anexa à Release. Antes de ativar, confirmar com o usuário os limites da conta (`gh api /repos/Vasconcelos39/Archivio`).
 - [ ] **Step 4:** README: o que é; download e "extrair e rodar"; aviso do SmartScreen ("Mais informações → Executar assim mesmo") e `chmod +x` no Linux; tutorial com prints; **"Você é responsável pelo que baixa"**; como rodar pelo código e pela CLI; idiomas.
 - [ ] **Step 5:** Commit `"Pasta portátil, release automática e README"`; push sem coautor só com o ok do usuário; tag `v1.0.0` só com o ok do usuário.

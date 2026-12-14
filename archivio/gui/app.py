@@ -3,12 +3,15 @@ import os
 import queue
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 from tkinter import filedialog
 
 import customtkinter as ctk
 from PIL import Image
 
+from .. import __version__, atualizacao
 from .. import config as cfg
 from ..i18n import definir_idioma, idioma_do_sistema, t
 from . import dialogos, tema
@@ -49,7 +52,7 @@ class _Linha:
 
 
 class App(ctk.CTk):
-    def __init__(self, config: cfg.Config | None = None, trabalhador=None, abrir_tutorial=True):
+    def __init__(self, config: cfg.Config | None = None, trabalhador=None, abrir_tutorial=True, buscar_versao=True):
         super().__init__(fg_color=tema.FUNDO)
         self.config_app = config or cfg.carregar()
         definir_idioma(self.config_app.idioma or idioma_do_sistema())
@@ -90,6 +93,10 @@ class App(ctk.CTk):
             self.trabalhador.pedir(("conectar",))
         if abrir_tutorial and not self.config_app.api_id:
             self.after(400, self.abrir_tutorial)
+        if buscar_versao and atualizacao.precisa_buscar(self.config_app, time.time()):
+            # rede fora da janela; a resposta volta pela mesma fila dos eventos do Telegram
+            threading.Thread(target=lambda: self.trabalhador.eventos.put(("versao", atualizacao.buscar())),
+                             daemon=True, name="versao").start()
 
     # ---------- montagem da tela ----------
     def montar(self):
@@ -99,6 +106,7 @@ class App(ctk.CTk):
         self.linhas = []
 
         topo = ctk.CTkFrame(self, fg_color=tema.CARTAO, corner_radius=0, height=52)
+        self.topo = topo
         topo.pack(fill="x")
         ctk.CTkLabel(topo, text="", image=self._icone, width=26).pack(side="left", padx=(20, 10), pady=12)
         ctk.CTkLabel(topo, text="Archivio", font=tema.fonte(18, "bold"), text_color=tema.TEXTO).pack(side="left")
@@ -111,6 +119,7 @@ class App(ctk.CTk):
         self.rotulo_conta = ctk.CTkLabel(topo, text="", font=tema.fonte(13), text_color=tema.SECUNDARIO)
         self.rotulo_conta.pack(side="right", padx=10)
         self._atualizar_conta()
+        self._montar_faixa()
 
         corpo = ctk.CTkFrame(self, fg_color="transparent")
         corpo.pack(fill="both", expand=True, padx=24, pady=20)
@@ -170,6 +179,35 @@ class App(ctk.CTk):
         self._preencher_lista()
         self._atualizar_botao()
         self._mostrar_progresso()
+
+    def _montar_faixa(self):
+        """Faixa discreta abaixo do topo quando há versão nova (some com o ×)."""
+        self.faixa = None
+        versao = atualizacao.aviso(self.config_app, __version__)
+        if not versao:
+            return
+        self.faixa = ctk.CTkFrame(self, fg_color=tema.SUAVE, corner_radius=0, height=40)
+        self.faixa.pack(fill="x")
+        self.rotulo_faixa = ctk.CTkLabel(self.faixa, text=t("atualizar.faixa", versao=versao), font=tema.fonte(13),
+                                         text_color=tema.TEXTO)
+        self.rotulo_faixa.pack(side="left", padx=(24, 10), pady=6)
+        ctk.CTkButton(self.faixa, text=t("atualizar.como"), width=10, height=28, corner_radius=8,
+                      fg_color="transparent", hover_color=tema.SUAVE_HOVER, text_color=tema.LINK,
+                      font=tema.fonte(13, "bold"), command=self.abrir_guia_atualizacao).pack(side="left")
+        ctk.CTkButton(self.faixa, text="×", width=28, height=28, corner_radius=14, fg_color="transparent",
+                      hover_color=tema.SUAVE_HOVER, text_color=tema.SECUNDARIO, font=tema.fonte(16),
+                      command=self.ignorar_versao).pack(side="right", padx=16)
+
+    def ignorar_versao(self):
+        self.config_app.versao_ignorada = self.config_app.versao_disponivel
+        cfg.salvar(self.config_app)
+        if self.faixa is not None:
+            self.faixa.destroy()
+            self.faixa = None
+
+    def abrir_guia_atualizacao(self):
+        from .tutorial import GuiaAtualizacao
+        GuiaAtualizacao(self, self.config_app, self.config_app.versao_disponivel)
 
     def _campo_linha(self, pai, linha, rotulo, botao, acao):
         ctk.CTkLabel(pai, text=rotulo, font=tema.fonte(14), text_color=tema.SECUNDARIO, width=120,
@@ -363,7 +401,13 @@ class App(ctk.CTk):
             self.after(100, self.ler_eventos)
 
     def _tratar(self, tipo, *dados):
-        if tipo == "precisa_login":
+        if tipo == "versao":
+            atualizacao.registrar(self.config_app, dados[0], time.time())
+            cfg.salvar(self.config_app)
+            if self.faixa is None and atualizacao.aviso(self.config_app, __version__):
+                self._montar_faixa()
+                self.faixa.pack_configure(after=self.topo)  # logo abaixo do topo
+        elif tipo == "precisa_login":
             self.trabalhador.responder_login(dialogos.pedir_login(self, dados[0]))
         elif tipo == "conectado":
             self.nome_conta = dados[0]

@@ -16,6 +16,9 @@ class Config:
     destino: str = ""
     paralelo: int = 3
     extras: bool = False
+    ultima_busca: float = 0.0  # última consulta de versão nova (time.time())
+    versao_disponivel: str = ""
+    versao_ignorada: str = ""  # a pessoa fechou o aviso desta versão
 
 
 def pasta_config() -> Path:

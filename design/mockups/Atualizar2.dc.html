@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Atualizar 2 — extrair a pasta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.a2loop{animation:a2loop 7s ease-in-out infinite}
+.a2cur{animation:a2cur 7s cubic-bezier(.45,.05,.25,1) infinite}
+.a2menu{animation:a2menu 7s ease infinite;transform-origin:0 0}
+.a2item{animation:a2item 7s ease infinite}
+.a2rip1{animation:a2rip1 7s ease-out infinite}.a2rip2{animation:a2rip2 7s ease-out infinite}
+.a2card{animation:a2card 7s ease infinite}
+.a2bar{animation:a2bar 7s ease-in-out infinite}
+.a2pasta{animation:a2pasta 7s cubic-bezier(.3,1.4,.5,1) infinite}
+.a2glow{animation:a2glow 7s ease infinite}
+@keyframes a2loop{0%{opacity:0}3%,94%{opacity:1}100%{opacity:0}}
+@keyframes a2cur{0%{transform:translate(470px,228px)}20%{transform:translate(86px,94px)}22%{transform:translate(86px,94px) scale(.82)}24%,26%{transform:translate(86px,94px) scale(1)}36%{transform:translate(140px,145px)}40%{transform:translate(140px,145px) scale(.82)}42%{transform:translate(140px,145px) scale(1)}54%,100%{transform:translate(330px,222px)}}
+@keyframes a2menu{0%,23%{opacity:0;transform:scale(.92)}26%,43%{opacity:1;transform:none}46%,100%{opacity:0;transform:none}}
+@keyframes a2item{0%,34%{background:#FFFFFF}36%,100%{background:#EEF4FB}}
+@keyframes a2rip1{0%,20%{opacity:0;transform:scale(.2)}22%{opacity:.45;transform:scale(.5)}30%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes a2rip2{0%,38%{opacity:0;transform:scale(.2)}40%{opacity:.45;transform:scale(.5)}48%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes a2card{0%,45%{opacity:0;transform:translateY(6px)}48%,66%{opacity:1;transform:none}70%,100%{opacity:0;transform:none}}
+@keyframes a2bar{0%,48%{width:0%}66%,100%{width:100%}}
+@keyframes a2pasta{0%,68%{opacity:0;transform:scale(.6)}74%,100%{opacity:1;transform:none}}
+@keyframes a2glow{0%,72%{box-shadow:0 0 0 0 rgba(46,158,91,0)}76%,88%{box-shadow:0 0 0 3px rgba(46,158,91,.35)}94%,100%{box-shadow:0 0 0 0 rgba(46,158,91,0)}}
+@media (prefers-reduced-motion: reduce){.a2loop,.a2cur,.a2menu,.a2item,.a2rip1,.a2rip2,.a2card,.a2bar,.a2pasta,.a2glow{animation:none}}
+</style>
+</helmet>
+<div style="width: 640px; height: 620px; box-sizing: border-box; background: #FFFFFF; font-family: Roboto, system-ui, sans-serif; color: #0F0F0F; border-radius: 14px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="position: relative; height: 250px; border-radius: 12px; background: #E9EAED; color: #0F0F0F; overflow: hidden" role="img" aria-label="Animação: clicar com o botão direito no zip, escolher Extrair tudo e ver a pasta Archivio aparecer">
+    <div class="a2loop" style="position: absolute; inset: 0">
+      <div style="position: absolute; left: 24px; top: 18px; width: 536px; height: 250px; background: #FFFFFF; border-radius: 10px 10px 0 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.10); overflow: hidden">
+        <div style="height: 30px; background: #F6F7F9; border-bottom: 1px solid #E6E7EA; display: flex; align-items: center; gap: 6px; padding: 0 12px">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: #FF5F57"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #FEBC2E"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #28C840"></span>
+          <svg style="margin-left: 12px" width="13" height="13" viewBox="0 0 24 24" fill="#F2B84B" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"></path></svg>
+          <span style="font-size: 10.5px; color: #4A4F55">› Downloads</span>
+        </div>
+        <div style="position: absolute; left: 30px; top: 46px; width: 110px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12a3 3 0 0 1 3-3h11l4 4h15a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#F2B84B"></path><path d="M6 18h36v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#F7C964"></path><path d="M24 18v22" stroke="#8A6D1F" stroke-width="3" stroke-dasharray="3 2.4"></path><rect x="21" y="25" width="6" height="7" rx="1.5" fill="#8A6D1F"></rect></svg>
+          <span style="font-size: 9.5px; text-align: center; line-height: 1.25">Archivio-v1.1.0-<br>windows.zip</span>
+        </div>
+        <div class="a2pasta" style="position: absolute; left: 150px; top: 46px; width: 110px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <span class="a2glow" style="display: block; border-radius: 8px; line-height: 0"><svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 12a3 3 0 0 1 3-3h11l4 4h15a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#F2B84B"></path><path d="M6 18h36v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#F7C964"></path></svg></span>
+          <span style="font-size: 9.5px; font-weight: 500">Archivio</span>
+        </div>
+      </div>
+      <div class="a2menu" style="position: absolute; left: 96px; top: 106px; width: 150px; background: #FFFFFF; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.10), 0 10px 26px rgba(0,0,0,.16); padding: 4px 0; font-size: 10.5px">
+        <div style="height: 24px; display: flex; align-items: center; padding: 0 12px">Abrir</div>
+        <div class="a2item" style="height: 24px; display: flex; align-items: center; padding: 0 12px; font-weight: 500">Extrair tudo…</div>
+        <div style="height: 24px; display: flex; align-items: center; padding: 0 12px">Copiar</div>
+      </div>
+      <div class="a2card" style="position: absolute; left: 196px; top: 150px; width: 230px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 10px 28px rgba(0,0,0,.14); padding: 12px 14px; box-sizing: border-box">
+        <div style="font-size: 10.5px; font-weight: 500">Extraindo…</div>
+        <div style="margin-top: 8px; height: 5px; border-radius: 3px; background: #ECEDF0; overflow: hidden"><div class="a2bar" style="height: 100%; background: #3390EC; border-radius: 3px"></div></div>
+      </div>
+      <span class="a2rip1" style="position: absolute; left: 75px; top: 81px; width: 30px; height: 30px; border-radius: 15px; background: #3390EC"></span>
+      <span class="a2rip2" style="position: absolute; left: 129px; top: 132px; width: 30px; height: 30px; border-radius: 15px; background: #3390EC"></span>
+      <svg class="a2cur" width="22" height="22" viewBox="0 0 24 24" style="position: absolute; left: 0; top: 0; transform-origin: 3px 3px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25))" aria-hidden="true"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#0F0F0F" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

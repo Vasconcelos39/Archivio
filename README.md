@@ -50,6 +50,7 @@ O que mais ele faz:
 - **Extras:** vídeos e arquivos do canal que não estão no índice vão para a pasta `Extras/`, se você marcar a opção.
 - **Idiomas e tema:** português ou inglês, claro ou escuro. Fica na engrenagem ⚙.
 - No fim ele mostra as tags do índice que não encontrou no chat.
+- **Versão nova:** quando sai uma versão nova aqui no GitHub, aparece um aviso no topo do app com o passo a passo animado para atualizar.
 
 O login e as configurações ficam em `%APPDATA%\Archivio` (Windows) ou `~/.config/archivio` (Linux). **Quem tiver o arquivo `archivio.session` entra na sua conta: não compartilhe.** Para sair, use ⚙ → Sair da conta.
 
@@ -91,6 +92,7 @@ Archivio downloads a whole course from a Telegram channel, group or topic and so
    - Linux: if it doesn't open, run `chmod +x Archivio && ./Archivio` inside the folder.
 2. A 3-step tutorial opens the first time (the **?** button shows it again). It covers getting your own API key at <https://my.telegram.org>, copying the index message link, and downloading.
 3. The language (English/Portuguese) and the theme (light/dark) are under ⚙.
+4. When a new version is released, a banner at the top of the app shows an animated step-by-step guide to update.
 
 Your login is stored in `%APPDATA%\Archivio` or `~/.config/archivio`. **Anyone with `archivio.session` can access your account: don't share it.**
 

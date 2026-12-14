@@ -20,3 +20,10 @@ def test_arquivo_animacao_existe_para_cada_combinacao():
             for aparencia in ("Light", "Dark"):
                 assert arquivo_animacao(passo, idioma, aparencia).exists()
     assert arquivo_animacao(2, "en", "Dark").name == "2-en-escuro.webp"
+
+
+def test_animacoes_do_guia_de_atualizacao_existem():
+    for cena in ("a1", "a2", "a3"):
+        for idioma in ("pt", "en"):
+            for aparencia in ("Light", "Dark"):
+                assert arquivo_animacao(cena, idioma, aparencia).exists()
