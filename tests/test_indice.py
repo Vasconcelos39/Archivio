@@ -121,7 +121,7 @@ def test_tag_f1_nao_casa_com_f10():
 
 
 def test_precisa_baixar(tmp_path):
-    from archivio.__main__ import precisa_baixar
+    from archivio.nucleo import precisa_baixar
     f = tmp_path / "a.mp4"
     assert precisa_baixar(f, 3)
     (tmp_path / "a.mp4.part").write_bytes(b"abc")
@@ -190,7 +190,7 @@ def test_formacao_numera_arquivos_com_dois_digitos():
 
 def test_caminho_longo_windows():
     import os
-    from archivio.__main__ import caminho_longo
+    from archivio.nucleo import caminho_longo
     if os.name != "nt":
         pytest.skip("só Windows")
     assert str(caminho_longo(Path("C:/x"))) == "\\\\?\\C:\\x"
