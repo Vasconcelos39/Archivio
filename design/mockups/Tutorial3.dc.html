@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tutorial 3 — o que dá para fazer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1C6FC6}a:hover{color:#1F74CC}
+.t3c1,.t3c2,.t3c3{animation:t3in .6s cubic-bezier(.2,.8,.3,1) both}
+.t3c2{animation-delay:.12s}.t3c3{animation-delay:.24s}
+.t3bar{animation:t3bar 4s ease-in-out infinite}
+.t3row{animation:t3row 4s ease infinite}
+@keyframes t3in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes t3bar{0%{width:8%}70%,100%{width:92%}}
+@keyframes t3row{0%,20%{opacity:0;transform:translateX(-6px)}35%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.t3c1,.t3c2,.t3c3,.t3bar,.t3row{animation:none}}
+</style>
+</helmet>
+<div style="width: 640px; height: 620px; box-sizing: border-box; background: #FFFFFF; font-family: Roboto, system-ui, sans-serif; color: #0F0F0F; border-radius: 14px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="height: 250px; border-radius: 12px; background: #F4F4F5; padding: 18px; box-sizing: border-box; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+    <div class="t3c1" style="background: #FFFFFF; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3390EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+      <span style="font-size: 15px; font-weight: 500">Veja antes de baixar</span>
+      <div style="display: flex; flex-direction: column; gap: 5px; margin-top: 4px" aria-hidden="true">
+        <span class="t3row" style="height: 7px; width: 80%; border-radius: 4px; background: #D0D3D8"></span>
+        <span class="t3row" style="height: 7px; width: 65%; margin-left: 12px; border-radius: 4px; background: #ECEEF1"></span>
+        <span class="t3row" style="height: 7px; width: 70%; margin-left: 12px; border-radius: 4px; background: #ECEEF1"></span>
+        <span class="t3row" style="height: 7px; width: 75%; border-radius: 4px; background: #D0D3D8"></span>
+      </div>
+      <span style="font-size: 13px; line-height: 1.45; color: #707579; margin-top: auto">A árvore de pastas aparece antes, com o tamanho de cada curso.</span>
+    </div>
+    <div class="t3c2" style="background: #FFFFFF; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3390EC" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+      <span style="font-size: 15px; font-weight: 500">Pause quando quiser</span>
+      <div style="height: 7px; border-radius: 4px; background: #ECEEF1; overflow: hidden; margin-top: 4px" aria-hidden="true"><div class="t3bar" style="height: 100%; background: #3390EC; border-radius: 4px"></div></div>
+      <span style="font-size: 13px; line-height: 1.45; color: #707579; margin-top: auto">Fechou ou a internet caiu? Abra de novo: ele continua de onde parou.</span>
+    </div>
+    <div class="t3c3" style="background: #FFFFFF; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.05)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3390EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="M12 11v5M9.5 13.5h5"></path></svg>
+      <span style="font-size: 15px; font-weight: 500">Extras</span>
+      <span style="font-size: 13px; line-height: 1.45; color: #707579; margin-top: auto">Vídeos e arquivos do canal que não estão no índice vão para a pasta Extras, se você quiser.</span>
+    </div>
+  </div>
+  <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: #D0D3D8"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #D0D3D8"></span><span style="width: 22px; height: 6px; border-radius: 3px; background: #3390EC"></span></div>
+  <h1 style="margin: 0; font-size: 20px; font-weight: 700">3. Pronto para baixar</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #707579">Escolha a pasta onde salvar e clique em <b style="color: #0F0F0F; font-weight: 500">Baixar</b>. Na primeira vez, o Archivio pede seu telefone e o código que chega no Telegram, só para entrar na sua conta.</p>
+  <div style="display: flex; align-items: center; gap: 10px; background: #F4F4F5; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #707579">
+    <span style="width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid #707579; color: #707579; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0" aria-hidden="true">?</span>
+    Para ver este tutorial de novo, clique no ? no canto da tela principal.
+  </div>
+  <div style="display: flex; justify-content: space-between; margin-top: auto">
+    <button style="height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: transparent; color: #707579; font: 500 15px Roboto, sans-serif">Voltar</button>
+    <button style="height: 44px; padding: 0 28px; border: 0; border-radius: 10px; background: #1F74CC; color: #FFFFFF; font: 500 15px Roboto, sans-serif">Começar</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

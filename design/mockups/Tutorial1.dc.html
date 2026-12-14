@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tutorial 1 — criar a chave de API</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1C6FC6}a:hover{color:#1F74CC}
+input{font:inherit}
+.t1loop{animation:t1loop 10s ease-in-out infinite}
+.t1cur{animation:t1cur 10s cubic-bezier(.45,.05,.25,1) infinite}
+.t1p1{animation:t1p1 10s ease infinite}.t1p2{animation:t1p2 10s ease infinite}
+.t1card{animation:t1card 10s ease infinite}
+.t1r1{animation:t1r1 10s ease-out infinite}.t1r2{animation:t1r2 10s ease-out infinite}.t1r3{animation:t1r3 10s ease-out infinite}.t1r4{animation:t1r4 10s ease-out infinite}
+.t1dots{animation:t1dots 10s ease infinite}.t1hash{animation:t1hash 10s ease infinite}
+.t1c1{animation:t1c1 10s cubic-bezier(.3,1.4,.5,1) infinite}.t1c2{animation:t1c2 10s cubic-bezier(.3,1.4,.5,1) infinite}
+@keyframes t1loop{0%{opacity:0}3%,94%{opacity:1}100%{opacity:0}}
+@keyframes t1cur{0%{transform:translate(470px,225px)}18%{transform:translate(147px,162px)}20%{transform:translate(147px,162px) scale(.82)}22%,26%{transform:translate(147px,162px) scale(1)}40%{transform:translate(261px,219px)}42%{transform:translate(261px,219px) scale(.82)}44%,46%{transform:translate(261px,219px) scale(1)}58%{transform:translate(491px,219px)}60%{transform:translate(491px,219px) scale(.82)}62%,64%{transform:translate(491px,219px) scale(1)}74%{transform:translate(517px,219px)}76%{transform:translate(517px,219px) scale(.82)}78%,100%{transform:translate(517px,219px) scale(1)}}
+@keyframes t1card{0%,16%{box-shadow:0 0 0 0 rgba(51,144,236,0)}19%,24%{box-shadow:0 0 0 2px rgba(51,144,236,.5)}}
+@keyframes t1p1{0%,23%{opacity:1;transform:none}29%,100%{opacity:0;transform:translateX(-14px)}}
+@keyframes t1p2{0%,25%{opacity:0;transform:translateX(14px)}31%,100%{opacity:1;transform:none}}
+@keyframes t1r1{0%,18%{opacity:0;transform:scale(.2)}20%{opacity:.45;transform:scale(.5)}30%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes t1r2{0%,40%{opacity:0;transform:scale(.2)}42%{opacity:.45;transform:scale(.5)}52%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes t1r3{0%,58%{opacity:0;transform:scale(.2)}60%{opacity:.45;transform:scale(.5)}70%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes t1r4{0%,74%{opacity:0;transform:scale(.2)}76%{opacity:.45;transform:scale(.5)}86%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes t1c1{0%,42%{opacity:0;transform:translateY(4px) scale(.7)}46%,56%{opacity:1;transform:none}60%,100%{opacity:0;transform:none}}
+@keyframes t1c2{0%,76%{opacity:0;transform:translateY(4px) scale(.7)}80%,92%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@keyframes t1dots{0%,61%{opacity:1}65%,100%{opacity:0}}
+@keyframes t1hash{0%,61%{opacity:0}65%,100%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.t1loop,.t1cur,.t1p1,.t1p2,.t1card,.t1r1,.t1r2,.t1r3,.t1r4,.t1dots,.t1hash,.t1c1,.t1c2{animation:none}.t1p1,.t1dots,.t1r1,.t1r2,.t1r3,.t1r4,.t1c1,.t1c2{opacity:0}}
+</style>
+</helmet>
+<div style="width: 640px; height: 620px; box-sizing: border-box; background: #FFFFFF; font-family: Roboto, system-ui, sans-serif; color: #0F0F0F; border-radius: 14px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="position: relative; height: 250px; border-radius: 12px; background: #E9EAED; overflow: hidden" role="img" aria-label="Animação: no my.telegram.org, abrir Development Tools, copiar o App api_id, revelar e copiar o App api_hash">
+    <div class="t1loop" style="position: absolute; inset: 0">
+      <div style="position: absolute; left: 24px; top: 18px; width: 536px; height: 250px; background: #F2F3F5; border-radius: 10px 10px 0 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.10); overflow: hidden">
+        <div style="height: 30px; background: #FFFFFF; border-bottom: 1px solid #E6E7EA; display: flex; align-items: center; gap: 6px; padding: 0 12px">
+          <span style="width: 8px; height: 8px; border-radius: 4px; background: #FF5F57"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #FEBC2E"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #28C840"></span>
+          <span style="margin-left: 10px; flex: 1; font-size: 10px; color: #4A4F55; background: #ECEDF0; border-radius: 10px; padding: 3px 12px">my.telegram.org</span>
+        </div>
+        <div style="position: absolute; top: 30px; left: 0; right: 0; height: 26px; background: #FFFFFF; display: flex; align-items: center; gap: 6px; padding: 0 14px; font-size: 10px; z-index: 1">
+          <span style="width: 14px; height: 14px; border-radius: 7px; background: #2AA3E3"></span><b style="font-weight: 500">Telegram Core</b>
+          <span style="margin-left: auto; color: #707579; display: flex; gap: 12px"><span>Getting started</span><span>TDLib</span><span>API Terms</span></span>
+        </div>
+        <div class="t1p1" style="position: absolute; top: 56px; left: 0; right: 0; bottom: 0">
+          <div style="position: absolute; left: 16px; top: 10px; font-size: 17px; font-weight: 700; letter-spacing: -.3px">Your Telegram Core</div>
+          <div style="position: absolute; left: 16px; top: 33px; font-size: 9.5px; color: #707579">Manage your API apps or delete your account.</div>
+          <div class="t1card" style="position: absolute; left: 16px; top: 52px; width: 318px; height: 140px; background: #FFFFFF; border-radius: 10px; padding: 9px 11px; box-sizing: border-box">
+            <div style="font-size: 11px; font-weight: 500">Development Tools</div>
+            <div style="font-size: 9px; color: #707579; margin-top: 2px">Create and manage your API apps.</div>
+            <div style="margin: 12px 0 0 46px; width: 180px; height: 64px; border: 1px solid #ECEDF0; border-radius: 6px; padding: 8px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px" aria-hidden="true">
+              <span style="height: 4px; width: 60%; border-radius: 2px; background: #9CC8EE"></span><span style="height: 4px; width: 80%; margin-left: 10px; border-radius: 2px; background: #E2E4E8"></span><span style="height: 4px; width: 50%; margin-left: 20px; border-radius: 2px; background: #9CC8EE"></span><span style="height: 4px; width: 70%; margin-left: 10px; border-radius: 2px; background: #E2E4E8"></span>
+            </div>
+          </div>
+          <div style="position: absolute; left: 344px; top: 52px; width: 176px; height: 66px; background: #FFFFFF; border-radius: 10px; padding: 9px 11px; box-sizing: border-box">
+            <span style="display: block; width: 16px; height: 16px; border-radius: 5px; background: #FDE3E3"></span>
+            <div style="font-size: 10.5px; font-weight: 500; color: #E5484D; margin-top: 5px">Delete account</div>
+            <div style="font-size: 8.5px; color: #707579">Permanently remove your account.</div>
+          </div>
+          <div style="position: absolute; left: 344px; top: 126px; width: 176px; height: 66px; background: #FFFFFF; border-radius: 10px; padding: 9px 11px; box-sizing: border-box">
+            <span style="display: block; width: 16px; height: 16px; border-radius: 5px; background: #ECEDF0"></span>
+            <div style="font-size: 10.5px; font-weight: 500; margin-top: 5px">Log out</div>
+            <div style="font-size: 8.5px; color: #707579">Sign out on this device.</div>
+          </div>
+        </div>
+        <div class="t1p2" style="position: absolute; top: 56px; left: 0; right: 0; bottom: 0">
+          <div style="position: absolute; left: 12px; top: 14px; width: 104px; display: flex; flex-direction: column; gap: 8px; font-size: 9.5px">
+            <span style="border-left: 2px solid #0F0F0F; padding-left: 6px; font-weight: 500">&lt;/&gt; Development Tools</span>
+            <span style="height: 1px; background: #E2E4E8"></span>
+            <span style="padding-left: 8px; color: #E5484D; font-weight: 500">Delete account</span>
+          </div>
+          <div style="position: absolute; left: 130px; top: 8px; font-size: 16px; font-weight: 700">Archivio</div>
+          <div style="position: absolute; left: 130px; top: 29px; font-size: 9px; color: #707579">Desktop · created 14 Dec 2026</div>
+          <div style="position: absolute; left: 130px; top: 46px; width: 392px; height: 150px; background: #FFFFFF; border-radius: 10px">
+            <div style="position: absolute; left: 12px; top: 10px; font-size: 11px; font-weight: 500">Credentials</div>
+            <div style="position: absolute; left: 12px; top: 26px; font-size: 8.5px; color: #707579">Create an app here and copy its <b style="font-weight: 500">api_id</b> and <b style="font-weight: 500">api_hash</b>.</div>
+            <div style="position: absolute; left: 12px; top: 44px; width: 368px; height: 18px; background: #F6F7F8; border: 1px solid #ECEDF0; border-radius: 6px; font-size: 8.5px; display: flex; align-items: center; padding: 0 8px; box-sizing: border-box">Keep your api_hash private</div>
+            <div style="position: absolute; left: 12px; top: 74px; width: 110px; height: 44px; background: #F4F5F7; border-radius: 8px">
+              <span style="position: absolute; left: 8px; top: 6px; font-size: 8px; color: #707579">App api_id</span>
+              <span style="position: absolute; left: 8px; top: 21px; font: 500 11px 'Roboto Mono', monospace">1234567</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" style="position: absolute; left: 92px; top: 22px" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+            </div>
+            <div style="position: absolute; left: 132px; top: 74px; width: 248px; height: 44px; background: #F4F5F7; border-radius: 8px">
+              <span style="position: absolute; left: 8px; top: 6px; font-size: 8px; color: #707579">App api_hash</span>
+              <span class="t1dots" style="position: absolute; left: 8px; top: 24px; width: 176px; height: 8px; border-radius: 2px; background: repeating-linear-gradient(90deg, #B7BBC2 0 2px, #D8DBE0 2px 4px)"></span>
+              <span class="t1hash" style="position: absolute; left: 8px; top: 21px; font: 500 9px 'Roboto Mono', monospace; letter-spacing: -.2px">0a1b2c3d4e5f60718293a4b5c6d7e8f9</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" style="position: absolute; left: 202px; top: 22px" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="2" style="position: absolute; left: 228px; top: 22px" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span class="t1r1" style="position: absolute; left: 136px; top: 151px; width: 28px; height: 28px; border-radius: 14px; background: #3390EC"></span>
+      <span class="t1r2" style="position: absolute; left: 250px; top: 208px; width: 28px; height: 28px; border-radius: 14px; background: #3390EC"></span>
+      <span class="t1r3" style="position: absolute; left: 480px; top: 208px; width: 28px; height: 28px; border-radius: 14px; background: #3390EC"></span>
+      <span class="t1r4" style="position: absolute; left: 506px; top: 208px; width: 28px; height: 28px; border-radius: 14px; background: #3390EC"></span>
+      <span class="t1c1" style="position: absolute; left: 232px; top: 186px; background: #2E9E5B; color: #FFFFFF; font-size: 11px; font-weight: 500; border-radius: 8px; padding: 3px 9px">Copiado ✓</span>
+      <span class="t1c2" style="position: absolute; left: 482px; top: 186px; background: #2E9E5B; color: #FFFFFF; font-size: 11px; font-weight: 500; border-radius: 8px; padding: 3px 9px">Copiado ✓</span>
+      <svg class="t1cur" width="22" height="22" viewBox="0 0 24 24" style="position: absolute; left: 0; top: 0; transform-origin: 3px 3px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25))" aria-hidden="true"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#0F0F0F" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+    </div>
+  </div>
+  <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 22px; height: 6px; border-radius: 3px; background: #3390EC"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #D0D3D8"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #D0D3D8"></span></div>
+  <h1 style="margin: 0; font-size: 20px; font-weight: 700">1. Crie sua chave de API</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #707579">Entre em <a href="https://my.telegram.org">my.telegram.org</a> com seu número e abra <b style="color: #0F0F0F; font-weight: 500">Development Tools</b>. Na primeira vez, crie um app (título e nome curto podem ser quaisquer). Em <b style="color: #0F0F0F; font-weight: 500">Credentials</b>, copie o <b style="color: #0F0F0F; font-weight: 500">App api_id</b> e o <b style="color: #0F0F0F; font-weight: 500">App api_hash</b> (clique no olho para mostrar). Eles ficam salvos só neste computador.</p>
+  <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 6px 12px">
+    <label for="t1-id" style="font-size: 13px; color: #707579">api_id</label>
+    <label for="t1-hash" style="font-size: 13px; color: #707579">api_hash</label>
+    <input id="t1-id" placeholder="1234567" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 0 14px; font-size: 15px; outline: none; min-width: 0">
+    <input id="t1-hash" placeholder="32 letras e números" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 0 14px; font-size: 15px; outline: none; min-width: 0">
+  </div>
+  <div style="display: flex; justify-content: space-between; margin-top: auto">
+    <button style="height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: transparent; color: #707579; font: 500 15px Roboto, sans-serif">Pular tutorial</button>
+    <button style="height: 44px; padding: 0 28px; border: 0; border-radius: 10px; background: #1F74CC; color: #FFFFFF; font: 500 15px Roboto, sans-serif">Próximo</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

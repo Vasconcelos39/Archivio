@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tutorial 2 — copiar o link do índice</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1C6FC6}a:hover{color:#1F74CC}
+input{font:inherit}
+.t2loop{animation:t2loop 8s ease-in-out infinite}
+.t2cur{animation:t2cur 8s cubic-bezier(.45,.05,.25,1) infinite}
+.t2rip1{animation:t2rip1 8s ease-out infinite}.t2rip2{animation:t2rip2 8s ease-out infinite}
+.t2bub{animation:t2bub 8s ease infinite}
+.t2menu{animation:t2menu 8s cubic-bezier(.2,.9,.3,1.12) infinite;transform-origin:0 0}
+.t2reac{animation:t2reac 8s cubic-bezier(.2,.9,.3,1.12) infinite;transform-origin:20px 100%}
+.t2hov{animation:t2hov 8s ease infinite}
+.t2toast{animation:t2toast 8s cubic-bezier(.2,.9,.3,1.1) infinite}
+@keyframes t2loop{0%{opacity:0}4%,93%{opacity:1}100%{opacity:0}}
+@keyframes t2cur{0%{transform:translate(500px,222px)}20%{transform:translate(197px,137px)}23%{transform:translate(197px,137px) scale(.82)}26%,30%{transform:translate(197px,137px) scale(1)}42%,48%{transform:translate(249px,157px)}51%{transform:translate(249px,157px) scale(.82)}54%,100%{transform:translate(249px,157px) scale(1)}}
+@keyframes t2rip1{0%,21%{opacity:0;transform:scale(.2)}23%{opacity:.35;transform:scale(.5)}33%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes t2rip2{0%,49%{opacity:0;transform:scale(.2)}51%{opacity:.45;transform:scale(.5)}61%,100%{opacity:0;transform:scale(1.8)}}
+@keyframes t2bub{0%,22%{background:#FFFFFF}25%,55%{background:#EEF4FB}60%,100%{background:#FFFFFF}}
+@keyframes t2menu{0%,24%{opacity:0;transform:scale(.88)}29%,52%{opacity:1;transform:scale(1)}56%,100%{opacity:0;transform:scale(.96)}}
+@keyframes t2reac{0%,25%{opacity:0;transform:scale(.8)}30%,52%{opacity:1;transform:scale(1)}56%,100%{opacity:0;transform:scale(.96)}}
+@keyframes t2hov{0%,41%{background:rgba(15,15,15,0)}44%,56%{background:rgba(15,15,15,.07)}}
+@keyframes t2toast{0%,56%{opacity:0;transform:translate(-50%,10px)}60%,88%{opacity:1;transform:translate(-50%,0)}92%,100%{opacity:0;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion: reduce){.t2loop,.t2cur,.t2rip1,.t2rip2,.t2bub,.t2menu,.t2reac,.t2hov,.t2toast{animation:none}.t2rip1,.t2rip2,.t2toast{opacity:0}}
+</style>
+</helmet>
+<div style="width: 640px; height: 620px; box-sizing: border-box; background: #FFFFFF; font-family: Roboto, system-ui, sans-serif; color: #0F0F0F; border-radius: 14px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+  <div style="position: relative; height: 250px; border-radius: 12px; background: #E9EAED; overflow: hidden" role="img" aria-label="Animação: no Telegram, clicar com o botão direito na mensagem de índice e escolher Copy Post Link">
+    <div class="t2loop" style="position: absolute; inset: 0">
+      <div style="position: absolute; left: 24px; top: 18px; width: 536px; height: 250px; background: #C5D9B0; border-radius: 10px 10px 0 0; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.10); overflow: hidden">
+        <div style="height: 34px; background: #FFFFFF; display: flex; align-items: center; gap: 8px; padding: 0 14px">
+          <span style="width: 22px; height: 22px; border-radius: 11px; background: #2A72B5; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">Py</span>
+          <span style="display: flex; flex-direction: column"><b style="font-size: 11px; font-weight: 500">Python</b><span style="font-size: 9px; color: #707579">canal</span></span>
+        </div>
+        <div class="t2bub" style="position: absolute; left: 14px; top: 44px; width: 300px; border-radius: 12px; padding: 8px 11px; box-sizing: border-box; font-size: 10.5px; line-height: 1.5; box-shadow: 0 1px 1px rgba(0,0,0,.1)">
+          <div style="color: #2A8BD8; font-weight: 500">Python</div>
+          <div>Clique para ver o sumário</div>
+          <div style="margin-bottom: 7px">Clique nas # para acessar o conteúdo rapidamente:</div>
+          <div>= 1_Primeiros passos</div>
+          <div>== 1_Primeiros passos e preparando amb…</div>
+          <div style="color: #2A8BD8; margin-bottom: 7px">#F001 #F002 #F003 #F004 #F005 #F006</div>
+          <div>== 2_Aprendendo na prática</div>
+          <div style="color: #2A8BD8">#F008 #F009 #F010 #F011 #F012 #F013</div>
+        </div>
+      </div>
+      <span class="t2rip1" style="position: absolute; left: 186px; top: 126px; width: 28px; height: 28px; border-radius: 14px; background: #3390EC"></span>
+      <div class="t2reac" style="position: absolute; left: 205px; top: 64px; height: 28px; background: #FFFFFF; border-radius: 14px; padding: 0 8px; display: flex; align-items: center; gap: 7px; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 8px 22px rgba(0,0,0,.14)" aria-hidden="true">
+        <span style="width: 15px; height: 15px; border-radius: 8px; background: #E5484D"></span><span style="width: 15px; height: 15px; border-radius: 8px; background: #F5B83D"></span><span style="width: 15px; height: 15px; border-radius: 8px; background: #F5B83D"></span><span style="width: 15px; height: 15px; border-radius: 8px; background: #F07A2B"></span><span style="width: 15px; height: 15px; border-radius: 8px; background: #F5B83D"></span><span style="width: 15px; height: 15px; border-radius: 8px; background: #F5B83D"></span>
+        <span style="width: 17px; height: 17px; border-radius: 9px; background: #ECEDF0; display: flex; align-items: center; justify-content: center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#707579" stroke-width="3" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span>
+      </div>
+      <div class="t2menu" style="position: absolute; left: 205px; top: 98px; width: 168px; background: #FFFFFF; border-radius: 10px; padding: 4px; box-sizing: border-box; box-shadow: 0 2px 4px rgba(0,0,0,.08), 0 10px 28px rgba(0,0,0,.16); font-size: 11.5px">
+        <div style="height: 23px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 9V5l-7 7 7 7v-4c5 0 8.5 1.5 11 5-1-5-4-10-11-11z"></path></svg>Reply</div>
+        <div style="height: 23px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg>Copy Text</div>
+        <div class="t2hov" style="height: 23px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Copy Post Link</div>
+        <div style="height: 23px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7v-4c-5 0-8.5 1.5-11 5 1-5 4-10 11-11z"></path></svg>Forward</div>
+        <div style="height: 23px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>Report</div>
+        <div style="height: 23px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.5 2.5L16 9.5"></path></svg>Select</div>
+      </div>
+      <span class="t2rip2" style="position: absolute; left: 238px; top: 146px; width: 28px; height: 28px; border-radius: 14px; background: #3390EC"></span>
+      <svg class="t2cur" width="22" height="22" viewBox="0 0 24 24" style="position: absolute; left: 0; top: 0; transform-origin: 3px 3px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25))" aria-hidden="true"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#0F0F0F" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"></path></svg>
+      <div class="t2toast" style="position: absolute; left: 292px; bottom: 14px; background: rgba(15,15,15,.82); color: #FFFFFF; font-size: 12px; border-radius: 10px; padding: 7px 14px; white-space: nowrap">Link copied to clipboard</div>
+    </div>
+  </div>
+  <div style="display: flex; gap: 6px; justify-content: center"><span style="width: 6px; height: 6px; border-radius: 3px; background: #D0D3D8"></span><span style="width: 22px; height: 6px; border-radius: 3px; background: #3390EC"></span><span style="width: 6px; height: 6px; border-radius: 3px; background: #D0D3D8"></span></div>
+  <h1 style="margin: 0; font-size: 20px; font-weight: 700">2. Copie o link do índice do curso</h1>
+  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #707579">No Telegram, abra o canal do curso e ache a mensagem que lista os módulos e as <b style="color: #0F0F0F; font-weight: 500">#tags</b>. Clique nela com o botão direito e escolha <b style="color: #0F0F0F; font-weight: 500">Copy Post Link</b> (no Telegram em português, “Copiar link”). No celular, segure o dedo na mensagem.</p>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="t2-link" style="font-size: 13px; color: #707579">Link do índice</label>
+    <input id="t2-link" placeholder="https://t.me/c/…/288" style="height: 44px; border: 1px solid #E4E4E7; border-radius: 10px; padding: 0 14px; font-size: 15px; outline: none">
+  </div>
+  <div style="display: flex; justify-content: space-between; margin-top: auto">
+    <button style="height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: transparent; color: #707579; font: 500 15px Roboto, sans-serif">Voltar</button>
+    <button style="height: 44px; padding: 0 28px; border: 0; border-radius: 10px; background: #1F74CC; color: #FFFFFF; font: 500 15px Roboto, sans-serif">Próximo</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":620}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
