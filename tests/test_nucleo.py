@@ -67,3 +67,10 @@ def test_baixar_pula_o_que_ja_esta_completo(tmp_path):
     asyncio.run(baixar(ClienteFalso(cancelar_em=3), analise(), [ALVOS[2]], tmp_path / "dest", 1,
                        vistos.append, lambda a, e: None, temp=tmp_path / "tmp"))
     assert vistos[-1].total == 0
+
+
+def test_baixar_nao_deixa_lixo_na_pasta_temporaria(tmp_path):
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(baixar(ClienteFalso(cancelar_em=2), analise(), [ALVOS[1]], tmp_path / "dest", 1,
+                           lambda p: None, lambda a, e: None, temp=tmp_path / "tmp"))
+    assert list((tmp_path / "tmp").iterdir()) == []  # pausar não deixa o pedaço baixado no %TEMP%

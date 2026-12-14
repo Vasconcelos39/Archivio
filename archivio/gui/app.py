@@ -277,6 +277,8 @@ class App(ctk.CTk):
         escolhidos = {l.curso.nome for l in self.linhas if l.var.get()}
         if not escolhidos or self.analise is None:
             return
+        if not self.campo_destino.get().strip():  # vazio baixaria na pasta em que o app foi aberto
+            self.campo_destino.insert(0, str(Path.home() / "Downloads"))
         self._salvar_preferencias()
         self.feitos_por_curso, self.falhas_por_curso, self.ok_total = {}, {}, 0
         self.trabalhador.pedir(("baixar", escolhidos, self.campo_destino.get().strip(), int(self.menu_paralelo.get())))
@@ -297,10 +299,21 @@ class App(ctk.CTk):
 
     def abrir_configuracoes(self):
         dialogos.configuracoes(self, self.config_app.idioma or idioma_do_sistema(), self.config_app.tema,
-                               self.aplicar_preferencias, lambda: self.abrir_tutorial(passo=1), self.sair_da_conta)
+                               self.aplicar_preferencias, self.trocar_chave, self.sair_da_conta)
+
+    def _baixando(self) -> bool:
+        """Trocar a chave ou sair desconecta o cliente: no meio do download, todos os arquivos falhariam."""
+        if self.modo == "pausar":
+            dialogos.erro(self, t("config.durante_download"))
+            return True
+        return False
+
+    def trocar_chave(self):
+        if not self._baixando():
+            self.abrir_tutorial(passo=1)
 
     def sair_da_conta(self):
-        if dialogos.confirmar(self, t("config.sair_confirma")):
+        if not self._baixando() and dialogos.confirmar(self, t("config.sair_confirma")):
             self.trabalhador.pedir(("sair_da_conta",))
 
     def abrir_tutorial(self, passo: int = 1):
@@ -317,7 +330,16 @@ class App(ctk.CTk):
     def abrir_pasta(self):
         if self.analise is None:
             return
-        pasta = Path(self.campo_destino.get().strip()) / self.analise.nome_chat
+        destino = Path(self.campo_destino.get().strip())
+        pasta = destino / self.analise.nome_chat
+        if not pasta.exists():  # nada chegou a ser baixado: abre ao menos o destino
+            pasta = destino
+        try:
+            self._abrir_no_sistema(pasta)
+        except OSError:
+            dialogos.erro(self, t("erro.pasta_nao_abre", pasta=pasta))
+
+    def _abrir_no_sistema(self, pasta: Path):
         if os.name == "nt":
             os.startfile(pasta)
         else:

@@ -168,6 +168,8 @@ async def baixar(client, analise: Analise, alvos, raiz: Path, paralelo: int,
         except Exception as e:  # um arquivo ruim não derruba o resto; o .part fica e é refeito na próxima
             estado["falhas"] += 1
             ao_arquivo(a, e)
+        finally:  # pausou ou falhou: o pedaço local só ocupa o disco do sistema
+            local.unlink(missing_ok=True)
         avisar(forcar=True)
 
     avisar(forcar=True)

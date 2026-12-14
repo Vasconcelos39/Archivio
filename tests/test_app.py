@@ -141,3 +141,36 @@ def test_resumo_mostra_o_motivo_da_falha(app, monkeypatch):
     entregar(app, "arquivo", SimpleNamespace(caminho=Path("01 - A/x.mp4")), PermissionError("negado"))
     entregar(app, "fim", 1, [], [])
     assert vistos and "permissão" in vistos[0]
+
+
+def test_trocar_chave_ou_sair_durante_download_nao_derruba(app, monkeypatch):
+    avisos = []
+    monkeypatch.setattr("archivio.gui.dialogos.erro", lambda janela, texto: avisos.append(texto))
+    monkeypatch.setattr("archivio.gui.dialogos.confirmar", lambda janela, texto: True)
+    abertos = []
+    monkeypatch.setattr(app, "abrir_tutorial", lambda passo=1: abertos.append(passo))
+    app.modo = "pausar"
+    app.sair_da_conta()
+    app.trocar_chave()
+    assert ("sair_da_conta",) not in app.trabalhador.pedidos and abertos == []
+    assert len(avisos) == 2
+    app.modo = "baixar"
+    app.trocar_chave()
+    assert abertos == [1]
+
+
+def test_destino_vazio_usa_downloads(app):
+    from pathlib import Path
+    entregar(app, "analise", Analise("Chat", ALVOS, [], [], {}), cursos(ALVOS))
+    app.campo_destino.delete(0, "end")
+    app.acao_principal()
+    assert app.trabalhador.pedidos[-1][2] == str(Path.home() / "Downloads")
+
+
+def test_abrir_pasta_que_nao_existe_abre_o_destino(app, monkeypatch, tmp_path):
+    abertas = []
+    monkeypatch.setattr(app, "_abrir_no_sistema", abertas.append)
+    entregar(app, "analise", Analise("Chat", ALVOS, [], [], {}), cursos(ALVOS))
+    app.campo_destino.delete(0, "end"); app.campo_destino.insert(0, str(tmp_path))
+    app.abrir_pasta()  # tmp_path/Chat não existe (tudo falhou)
+    assert abertas == [tmp_path]

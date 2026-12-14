@@ -195,3 +195,31 @@ def test_sair_da_conta_sem_cliente_ainda_sai():
 ])
 def test_erros_de_disco_tem_mensagem_propria(erro, chave):
     assert erro_para_chave(erro)[0] == chave and chave in PT
+
+
+def test_canal_sem_acesso_vira_mensagem_de_acesso():
+    from telethon.errors import ChannelInvalidError, ChannelPrivateError
+    assert erro_para_chave(ChannelPrivateError(request=None))[0] == "erro.sem_acesso"
+    assert erro_para_chave(ChannelInvalidError(request=None))[0] == "erro.sem_acesso"
+
+
+def test_codigo_expirado_manda_um_codigo_novo():
+    class Expira(Cliente):
+        async def sign_in(self, telefone=None, codigo=None, password=None):
+            if codigo == "11111":
+                raise PhoneCodeExpiredError(request=None)
+            self.entrou.append(("codigo", codigo))
+
+    cliente = Expira(autorizado=False)
+    t = iniciar(cliente)
+    t.pedir(("conectar",))
+    proximo(t, "precisa_login")
+    t.responder_login("+5511999999999")
+    proximo(t, "precisa_login")
+    t.responder_login("11111")
+    assert proximo(t, "erro")[1] == "erro.codigo_expirado"
+    assert proximo(t, "precisa_login") == ("precisa_login", "codigo")  # continua no login, com código novo
+    t.responder_login("22222")
+    proximo(t, "conectado")
+    assert [e for e in cliente.entrou if e[0] == "telefone"] == [("telefone", "+5511999999999")] * 2
+    t.pedir(("encerrar",))

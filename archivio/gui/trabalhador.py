@@ -14,7 +14,7 @@ import threading
 from pathlib import Path
 
 from telethon import TelegramClient
-from telethon.errors import (ApiIdInvalidError, FloodWaitError, PasswordHashInvalidError, PhoneCodeExpiredError,
+from telethon.errors import (ApiIdInvalidError, ChannelInvalidError, ChannelPrivateError, FloodWaitError, PasswordHashInvalidError, PhoneCodeExpiredError,
                              PhoneCodeInvalidError, PhoneNumberInvalidError, SessionPasswordNeededError)
 
 from .. import config, nucleo
@@ -31,7 +31,8 @@ def erro_para_chave(e: BaseException) -> tuple[str, dict]:
         return "erro.espere", {"segundos": e.seconds}
     simples = [(PhoneCodeInvalidError, "erro.codigo_invalido"), (PhoneCodeExpiredError, "erro.codigo_expirado"),
                (PhoneNumberInvalidError, "erro.telefone_invalido"), (PasswordHashInvalidError, "erro.senha_invalida"),
-               (ApiIdInvalidError, "erro.chave_invalida"), (PermissionError, "erro.sem_permissao"),
+               (ApiIdInvalidError, "erro.chave_invalida"),
+               (ChannelPrivateError, "erro.sem_acesso"), (ChannelInvalidError, "erro.sem_acesso"), (PermissionError, "erro.sem_permissao"),
                (OSError, "erro.sem_internet")]  # ConnectionError é OSError
     if isinstance(e, OSError) and e.errno == errno.ENOSPC:
         return "erro.disco_cheio", {}
@@ -124,6 +125,9 @@ class Trabalhador(threading.Thread):
                 break
             except (PhoneCodeInvalidError, FloodWaitError) as e:
                 self._emitir("erro", *erro_para_chave(e))
+            except PhoneCodeExpiredError as e:  # manda outro código e continua no login
+                self._emitir("erro", *erro_para_chave(e))
+                await cliente.send_code_request(telefone)
         while True:  # senha de duas etapas
             senha = await self._perguntar("senha")
             try:
