@@ -81,6 +81,7 @@ class App(ctk.CTk):
         self.feitos_por_curso: dict[str, int] = {}
         self.falhas_por_curso: dict[str, int] = {}
         self.ok_total = 0
+        self.motivo_falha = None  # texto do primeiro erro de arquivo, para o resumo do fim
 
         self.montar()
         self.protocol("WM_DELETE_WINDOW", self.fechar)
@@ -366,6 +367,10 @@ class App(ctk.CTk):
             curso = alvo.caminho.parts[0]
             alvo_dict = self.falhas_por_curso if erro else self.feitos_por_curso
             alvo_dict[curso] = alvo_dict.get(curso, 0) + 1
+            if erro and self.motivo_falha is None:
+                from .trabalhador import erro_para_chave
+                chave, valores = erro_para_chave(erro)
+                self.motivo_falha = t(chave, **valores)
             self.ok_total += 0 if erro else 1
             self._atualizar_estados()
         elif tipo == "pausado":
@@ -380,7 +385,8 @@ class App(ctk.CTk):
             self._atualizar_estados()
             self._atualizar_botao()
             self._mostrar_progresso()
-            dialogos.resumo(self, self.ok_total, falhas, faltando, self.abrir_pasta, self.acao_principal)
+            motivo, self.motivo_falha = self.motivo_falha, None
+            dialogos.resumo(self, self.ok_total, falhas, faltando, self.abrir_pasta, self.acao_principal, motivo=motivo)
         elif tipo == "erro":
             chave, valores = dados
             if self.analise is None:

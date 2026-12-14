@@ -151,3 +151,47 @@ def test_reconectar_cria_cliente_novo_com_a_chave_nova():
     proximo(t, "conectado")
     assert len(criados) == 2
     t.pedir(("encerrar",))
+
+
+def test_dois_pedidos_juntos_abrem_um_cliente_so():
+    criados = []
+
+    class Lento(Cliente):
+        async def connect(self):
+            await asyncio.sleep(0.3)
+
+    def fabrica():
+        criados.append(Lento())
+        return criados[-1]
+
+    t = Trabalhador(fabrica_cliente=fabrica)
+    t.start()
+    t.pedir(("conectar",))
+    t.pedir(("conectar",))
+    proximo(t, "conectado")
+    proximo(t, "conectado")
+    assert len(criados) == 1  # duas conexões na mesma sessão podem derrubar o login
+    t.pedir(("encerrar",))
+
+
+def test_sair_da_conta_sem_cliente_ainda_sai():
+    saiu = []
+
+    class ComSaida(Cliente):
+        async def log_out(self):
+            saiu.append(True)
+
+    t = Trabalhador(fabrica_cliente=ComSaida)
+    t.start()
+    t.pedir(("sair_da_conta",))  # ex.: logo depois de trocar a chave, sem cliente aberto
+    proximo(t, "desconectado")
+    assert saiu == [True]
+    t.pedir(("encerrar",))
+
+
+@pytest.mark.parametrize("erro, chave", [
+    (PermissionError("x"), "erro.sem_permissao"),
+    (OSError(28, "No space left on device"), "erro.disco_cheio"),
+])
+def test_erros_de_disco_tem_mensagem_propria(erro, chave):
+    assert erro_para_chave(erro)[0] == chave and chave in PT

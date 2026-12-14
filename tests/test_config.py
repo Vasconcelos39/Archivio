@@ -51,3 +51,9 @@ def test_config_com_permissao_600():
     config.salvar(config.Config(api_id=1, api_hash="d" * 32))
     modo = stat.S_IMODE((config.pasta_config() / "config.json").stat().st_mode)
     assert modo == 0o600
+
+
+@pytest.mark.skipif(os.name == "nt", reason="permissões Unix")
+def test_pasta_de_config_so_do_dono():  # a sessão do Telegram fica aqui: outro usuário não pode ler
+    config.salvar(config.Config())
+    assert stat.S_IMODE(config.pasta_config().stat().st_mode) == 0o700

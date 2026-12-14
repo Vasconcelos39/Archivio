@@ -61,12 +61,12 @@ def pedir_login(janela, etapa: str) -> str | None:
     return resultado["valor"]
 
 
-def resumo(janela, ok: int, falhas: int, faltando: list[str], abrir_pasta, tentar_de_novo) -> None:
+def resumo(janela, ok: int, falhas: int, faltando: list[str], abrir_pasta, tentar_de_novo, motivo=None) -> None:
     m = _Modal(janela, t("fim.titulo"), 460)
     ctk.CTkLabel(m.corpo, text=t("fim.titulo"), font=tema.fonte(20, "bold"), text_color=tema.TEXTO).pack(anchor="w")
     linhas = [t("fim.ok", n=ok)]
     if falhas:
-        linhas.append(t("fim.falhas", n=falhas))
+        linhas.append(t("fim.falhas", n=falhas) + (f" {motivo}" if motivo else ""))
     if faltando:
         linhas.append(t("fim.faltando", tags=" ".join("#" + x for x in faltando)))
     ctk.CTkLabel(m.corpo, text="\n".join(linhas), font=tema.fonte(14), text_color=tema.SECUNDARIO,

@@ -59,6 +59,8 @@
   "erro.chave_invalida": "O api_id ou o api_hash não foram aceitos pelo Telegram. Confira no my.telegram.org.",
   "erro.espere": "O Telegram pediu para esperar {segundos} s antes de tentar de novo.",
   "erro.sem_internet": "Sem conexão com o Telegram. Confira sua internet.",
+  "erro.sem_permissao": "Sem permissão para gravar na pasta escolhida. Escolha outra pasta.",
+  "erro.disco_cheio": "O disco está cheio. Libere espaço (também no disco do sistema, onde fica a pasta temporária) e tente de novo.",
   "erro.desconhecido": "Erro inesperado: {detalhe}",
   "fechar.confirma": "Um download está em andamento. Fechar mesmo assim? Ele continua de onde parou na próxima vez.",
   "tutorial.pular": "Pular tutorial",

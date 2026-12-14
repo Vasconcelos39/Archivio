@@ -59,6 +59,8 @@
   "erro.chave_invalida": "Telegram rejected the api_id or api_hash. Check them on my.telegram.org.",
   "erro.espere": "Telegram asked to wait {segundos} s before trying again.",
   "erro.sem_internet": "Can't reach Telegram. Check your internet connection.",
+  "erro.sem_permissao": "No permission to write to the chosen folder. Choose another folder.",
+  "erro.disco_cheio": "The disk is full. Free up space (also on the system drive, where the temporary folder is) and try again.",
   "erro.desconhecido": "Unexpected error: {detalhe}",
   "fechar.confirma": "A download is in progress. Close anyway? It will resume where it stopped next time.",
   "tutorial.pular": "Skip tutorial",

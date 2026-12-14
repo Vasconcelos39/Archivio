@@ -12,7 +12,8 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        # 22.04: a glibc mais antiga faz o binário de Linux rodar também em distros de 2022 para cá
+        os: [windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +35,19 @@ jobs:
       - name: Compactar (Linux)
         if: runner.os == 'Linux'
         run: tar -czf "Archivio-${{ github.ref_name }}-linux.tar.gz" -C dist Archivio
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archivio-${{ runner.os }}
+          path: Archivio-${{ github.ref_name }}-*
+
+  # uma tarefa só cria a Release: as duas do build em paralelo podiam criar Releases duplicadas
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           files: Archivio-${{ github.ref_name }}-*

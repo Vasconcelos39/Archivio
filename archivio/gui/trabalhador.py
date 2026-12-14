@@ -8,6 +8,7 @@ Eventos:  ("precisa_login", "telefone"|"codigo"|"senha") ("conectado", nome) ("l
           ("fim", falhas, faltando, avisos) ("pausado",) ("desconectado",) ("erro", chave_i18n, valores)
 """
 import asyncio
+import errno
 import queue
 import threading
 from pathlib import Path
@@ -30,7 +31,10 @@ def erro_para_chave(e: BaseException) -> tuple[str, dict]:
         return "erro.espere", {"segundos": e.seconds}
     simples = [(PhoneCodeInvalidError, "erro.codigo_invalido"), (PhoneCodeExpiredError, "erro.codigo_expirado"),
                (PhoneNumberInvalidError, "erro.telefone_invalido"), (PasswordHashInvalidError, "erro.senha_invalida"),
-               (ApiIdInvalidError, "erro.chave_invalida"), (OSError, "erro.sem_internet")]  # ConnectionError é OSError
+               (ApiIdInvalidError, "erro.chave_invalida"), (PermissionError, "erro.sem_permissao"),
+               (OSError, "erro.sem_internet")]  # ConnectionError é OSError
+    if isinstance(e, OSError) and e.errno == errno.ENOSPC:
+        return "erro.disco_cheio", {}
     for tipo, chave in simples:
         if isinstance(e, tipo):
             return chave, {}
@@ -41,7 +45,7 @@ def _cliente_padrao():
     c = config.carregar()
     if not (c.api_id and c.api_hash):
         raise nucleo.ErroArchivio("sem_credenciais")
-    config.pasta_config().mkdir(parents=True, exist_ok=True)
+    config.garantir_pasta()
     return TelegramClient(str(config.caminho_sessao()), c.api_id, c.api_hash)
 
 
@@ -56,6 +60,7 @@ class Trabalhador(threading.Thread):
         self._pronto = threading.Event()
         self._loop = None
         self._cliente = None
+        self._trava = asyncio.Lock()  # um cliente só: duas conexões na mesma sessão podem derrubar o login
         self._analise = None
         self._download = None
 
@@ -90,12 +95,13 @@ class Trabalhador(threading.Thread):
         return valor.strip()
 
     async def _conectado(self):
-        if self._cliente is None:
-            cliente = self._fabrica()
-            await cliente.connect()
-            self._cliente = cliente
-        if not await self._cliente.is_user_authorized():
-            await self._entrar(self._cliente)
+        async with self._trava:
+            if self._cliente is None:
+                cliente = self._fabrica()
+                await cliente.connect()
+                self._cliente = cliente
+            if not await self._cliente.is_user_authorized():
+                await self._entrar(self._cliente)
         eu = await self._cliente.get_me()
         nome = " ".join(p for p in (eu.first_name, eu.last_name) if p) or eu.username or ""
         self._emitir("conectado", nome)
@@ -151,9 +157,7 @@ class Trabalhador(threading.Thread):
                     await self._cliente.disconnect()
                     self._cliente = None
             elif tipo == "sair_da_conta":
-                if self._cliente is not None:
-                    await self._cliente.log_out()
-                    self._cliente = None
+                await self._sair_da_conta()
                 self._emitir("desconectado")
             elif tipo == "encerrar":
                 self._pausar()
@@ -169,6 +173,20 @@ class Trabalhador(threading.Thread):
         finally:
             if tipo == "baixar":
                 self._download = None
+
+    async def _sair_da_conta(self):
+        async with self._trava:
+            try:
+                if self._cliente is None:  # ex.: depois de trocar a chave; a sessão continua no disco
+                    self._cliente = self._fabrica()
+                    await self._cliente.connect()
+                await self._cliente.log_out()
+            except Exception:  # sem internet ou sem chave: ao menos apaga o login deste computador
+                if self._cliente is not None:
+                    await self._cliente.disconnect()
+                config.caminho_sessao().unlink(missing_ok=True)
+            finally:
+                self._cliente = None
 
     def _pausar(self):
         if self._download is not None:

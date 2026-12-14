@@ -25,6 +25,15 @@ def pasta_config() -> Path:
     return Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "archivio"
 
 
+def garantir_pasta() -> Path:
+    """Cria a pasta só para o dono: a sessão do Telegram aqui dentro dá acesso à conta."""
+    pasta = pasta_config()
+    pasta.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if os.name != "nt":
+        os.chmod(pasta, 0o700)  # corrige pastas criadas antes com 755
+    return pasta
+
+
 def caminho_sessao() -> Path:
     return pasta_config() / "archivio.session"
 
@@ -43,9 +52,7 @@ def carregar(env=os.environ) -> Config:
 
 
 def salvar(c: Config) -> None:
-    pasta = pasta_config()
-    pasta.mkdir(parents=True, exist_ok=True)
-    arquivo = pasta / "config.json"
+    arquivo = garantir_pasta() / "config.json"
     temp = arquivo.with_suffix(".tmp")
     # cria já com 600 no Unix: o api_hash nunca fica legível por outros usuários, nem por um instante
     fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -59,6 +66,6 @@ def migrar_sessao_antiga(projeto: Path) -> bool:
     antiga, nova = projeto / "archivio.session", caminho_sessao()
     if not antiga.exists() or nova.exists():
         return False
-    nova.parent.mkdir(parents=True, exist_ok=True)
+    garantir_pasta()
     shutil.copy2(antiga, nova)
     return True

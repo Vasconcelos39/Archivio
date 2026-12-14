@@ -131,3 +131,13 @@ def test_tutorial_passo1_recusa_chave_invalida_e_salva_a_valida(app):
     assert tut.passo == 3 and app.campo_link.get() == "https://t.me/c/9/9"
     tut.proximo()
     assert not tut.winfo_exists()
+
+
+def test_resumo_mostra_o_motivo_da_falha(app, monkeypatch):
+    from pathlib import Path
+    from types import SimpleNamespace
+    vistos = []
+    monkeypatch.setattr("archivio.gui.dialogos.resumo", lambda *a, **k: vistos.append(k.get("motivo")))
+    entregar(app, "arquivo", SimpleNamespace(caminho=Path("01 - A/x.mp4")), PermissionError("negado"))
+    entregar(app, "fim", 1, [], [])
+    assert vistos and "permissão" in vistos[0]
