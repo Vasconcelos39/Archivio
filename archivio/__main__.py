@@ -2,7 +2,9 @@
 import argparse
 import asyncio
 import os
+import shutil
 import sys
+import tempfile
 import time
 from itertools import groupby
 from pathlib import Path
@@ -124,23 +126,31 @@ async def baixar(client, originais, alvos, raiz, paralelo):
             ultimo = time.monotonic()
             print(f"\r  [{feitos}/{len(pendentes)}] {mb(sum(progresso.values()))} de {mb(total)}   ", end="", flush=True)
 
+    # O Telethon grava cada pedaço dentro do loop do asyncio: numa pasta de rede cada gravação trava
+    # todos os downloads. Então baixa para uma pasta local e copia o arquivo pronto numa thread.
+    temp = Path(tempfile.gettempdir()) / "archivio"
+    temp.mkdir(exist_ok=True)
+
     async def um(a):
         nonlocal feitos, falhas
         final = raiz / a.caminho
         part = final.with_name(final.name + ".part")
-        async with sem:
-            final.parent.mkdir(parents=True, exist_ok=True)
-            try:
-                with open(part, "wb") as f:
+        local = temp / f"{a.msg_id}.part"
+        try:
+            async with sem:
+                with open(local, "wb") as f:
                     await client.download_media(originais[a.msg_id], file=f,
                                                 progress_callback=lambda c, _t: (progresso.__setitem__(a.msg_id, c), status()))
-                os.replace(part, final)
-                feitos += 1
-                print(f"\r  ok  {a.caminho}  ({mb(a.tamanho)})" + " " * 10)
-            except Exception as e:  # um arquivo ruim não derruba o resto; o .part fica e é refeito na próxima
-                falhas += 1
-                print(f"\r  ERRO {a.caminho}: {e}")
-            status(True)
+            await asyncio.to_thread(final.parent.mkdir, parents=True, exist_ok=True)
+            await asyncio.to_thread(shutil.copyfile, local, part)
+            os.replace(part, final)
+            local.unlink()
+            feitos += 1
+            print(f"\r  ok  {a.caminho}  ({mb(a.tamanho)})" + " " * 10)
+        except Exception as e:  # um arquivo ruim não derruba o resto; o .part fica e é refeito na próxima
+            falhas += 1
+            print(f"\r  ERRO {a.caminho}: {e}")
+        status(True)
 
     await asyncio.gather(*(um(a) for a in pendentes))
     print()
