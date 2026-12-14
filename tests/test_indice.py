@@ -186,3 +186,11 @@ def test_formacao_numera_arquivos_com_dois_digitos():
     pasta = PurePath("01 - Primeiros passos/01 - Primeiros passos e preparando ambiente")
     assert caminhos(alvos) == {2: pasta / "01 - Introdução.mp4", 3: pasta / "10 - Final.mp4"}
     assert faltando == ["F003"]
+
+
+def test_caminho_longo_windows():
+    import os
+    from archivio.__main__ import caminho_longo
+    if os.name != "nt":
+        pytest.skip("só Windows")
+    assert str(caminho_longo(Path("C:/x"))) == "\\\\?\\C:\\x"

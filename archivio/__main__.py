@@ -20,6 +20,14 @@ def precisa_baixar(final: Path, tamanho: int) -> bool:
     return not (final.exists() and final.stat().st_size == tamanho)
 
 
+def caminho_longo(p: Path) -> Path:
+    """No Windows, o prefixo \\\\?\\ libera caminhos acima de 260 caracteres; pasta de rede (\\\\servidor\\...) usa \\\\?\\UNC\\."""
+    if os.name != "nt":
+        return p
+    s = str(p.resolve())  # drive mapeado (Z:) vira \\servidor\pasta aqui
+    return Path("\\\\?\\UNC\\" + s[2:] if s.startswith("\\\\") else "\\\\?\\" + s)
+
+
 def mb(n: int) -> str:
     return f"{n / 1_048_576:,.0f} MB"
 
@@ -101,9 +109,7 @@ async def principal(args):
 
 
 async def baixar(client, originais, alvos, raiz, paralelo):
-    if os.name == "nt":  # prefixo \\?\ libera caminhos acima de 260 caracteres no Windows
-        # shortcut: não cobre --destino em rede (\\servidor\...), que precisaria de \\?\UNC\
-        raiz = Path("\\\\?\\" + str(raiz.resolve()))
+    raiz = caminho_longo(raiz)
     pendentes = [a for a in alvos if precisa_baixar(raiz / a.caminho, a.tamanho)]
     print(f"\n{len(alvos) - len(pendentes)} já baixados, {len(pendentes)} para baixar "
           f"({mb(sum(a.tamanho for a in pendentes))}), {paralelo} por vez.\n")
